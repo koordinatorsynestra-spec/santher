@@ -1,0 +1,56 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.js
+.yarn/install-state.gz
+
+# testing
+/coverage
+/playwright-report
+/test-results
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+*.tsbuildinfo
+next-env.d.ts
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# local env files & credentials
+.env*
+!.env.example
+client_secret_*.json
+*credentials*.json
+
+# vercel
+.vercel
+
+# heavy local generated screenshot / pdf artifacts
+/public/screenshots/
+/public/*.pdf
+
+# AI Editor & Agent Configs
+.agents/
+.claude/
+.cursor/
+.windsurf/
+.gemini/
+.antigravity/
+.aider/
+CLAUDE.md
+AGENTS.md
+GEMINI.md
+.cursorrules
+.windsurfrules
+

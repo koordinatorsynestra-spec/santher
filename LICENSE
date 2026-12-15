@@ -1,0 +1,60 @@
+PROPRIETARY SOFTWARE LICENSE — ONE-TIME BUYOUT (BELI PUTUS) OPERATIONAL DEPLOYMENT
+LISENSI PERANGKAT LUNAK PROPRIETARI — PENGGUNAAN OPERASIONAL BELI PUTUS
+
+Copyright (c) 2026 CircleLine HeadQuarter & Abednego (AbedNego Galih Krisditama).
+All Rights Reserved. / Hak Cipta Dilindungi Undang-Undang.
+
+================================================================================
+1. COPYRIGHT & AUTHORSHIP / HAK CIPTA & KEPENGARANGAN
+================================================================================
+
+EN:
+The core software architecture, source code, database schema design, financial calculation engine, and related technical materials in this repository ("Software") were originally created, architected, and authored by CircleLine HeadQuarter and Abednego (AbedNego Galih Krisditama) ("Original Creators"). Copyright (c) 2026 CircleLine HeadQuarter & Abednego (AbedNego Galih Krisditama). All Rights Reserved.
+
+ID:
+Arsitektur inti perangkat lunak, kode sumber (source code), rancangan skema basis data, mesin kalkulasi finansial, serta materi teknis terkait dalam repositori ini ("Perangkat Lunak") diciptakan, dirancang, dan ditulis oleh CircleLine HeadQuarter dan Abednego (AbedNego Galih Krisditama) ("Pencipta Asli"). Hak Cipta (c) 2026 CircleLine HeadQuarter & Abednego (AbedNego Galih Krisditama). Seluruh Hak Cipta Dilindungi.
+
+================================================================================
+2. GRANT OF OPERATIONAL USE / PEMBERIAN HAK PENGGUNAAN OPERASIONAL
+================================================================================
+
+EN:
+Operational deployment usage is granted exclusively to Santer Workspace ("Licensee") strictly for its internal studio operations and financial management across its designated operating units under a one-time buyout (beli putus) operational deployment agreement. This grant is non-transferable, non-sublicensable, and limited to internal operational deployment by Licensee.
+
+ID:
+Hak penggunaan operasional diberikan secara eksklusif kepada Santer Workspace ("Penerima Lisensi") semata-mata untuk kebutuhan operasional studio dan manajemen keuangan internal pada unit operasional yang ditetapkan berdasarkan perjanjian deployment operasional beli putus. Hak ini tidak dapat dipindahtangankan, tidak dapat disublisensikan, dan terbatas hanya untuk operasional internal Penerima Lisensi.
+
+================================================================================
+3. MANDATORY CONDITIONS / SYARAT & KETENTUAN WAJIB
+================================================================================
+
+(A) MANDATORY CREDIT & ATTRIBUTION / WAJIB KREDIT & ATRIBUSI
+EN:
+All repositories, forks, branches, deployments, documentation (including README and handover manuals), and internal records derived from or containing this Software MUST retain full, visible, and unmodified credit and attribution to CircleLine HeadQuarter and Abednego (AbedNego Galih Krisditama) as the Original Creators and Authors.
+
+ID:
+Seluruh repositori, fork, branch, deployment, dokumentasi (termasuk README dan panduan serah terima), serta arsip internal yang berasal dari atau memuat Perangkat Lunak ini WAJIB mempertahankan kredit dan atribusi secara penuh, terlihat jelas, dan tidak dihapus kepada CircleLine HeadQuarter dan Abednego (AbedNego Galih Krisditama) sebagai Pencipta dan Penulis Asli.
+
+(B) PRIOR CONFIRMATION & WRITTEN PERMISSION REQUIRED / WAJIB KONFIRMASI & IZIN TERTULIS
+EN:
+Any modification, alteration, refactoring, feature addition, fork redistribution, sublicensing, structural adaptation, or derivative work on the source code MUST receive prior confirmation and explicit written permission from both CircleLine HeadQuarter and Abednego (AbedNego Galih Krisditama) BEFORE execution, integration, or production deployment.
+
+ID:
+Setiap modifikasi, pengubahan, refaktorisasi, penambahan fitur, redistribusi fork, sublisensi, penyesuaian struktur, maupun karya turunan atas kode sumber Perangkat Lunak WAJIB memperoleh konfirmasi terlebih dahulu dan izin tertulis eksplisit dari CircleLine HeadQuarter dan Abednego (AbedNego Galih Krisditama) SEBELUM dikerjakan, diintegrasikan, atau dideploy ke produksi.
+
+(C) RESTRICTION ON TRANSFER & RESALE / LARANGAN DISTRIBUSI ULANG & PENJUALAN KEMBALI
+EN:
+Unauthorized copying, commercial resale, public release, open-source publication, SaaS white-labeling, or transfer/sharing of this source code (in whole or in part) to any third party without explicit prior written consent from both CircleLine HeadQuarter and Abednego (AbedNego Galih Krisditama) is strictly prohibited.
+
+ID:
+Penggandaan tanpa izin, penjualan kembali secara komersial, publikasi ke repositori publik/open-source, white-labeling komersial, maupun pemindahan/pembagian kode sumber (baik sebagian maupun seluruhnya) kepada pihak ketiga mana pun tanpa persetujuan tertulis terlebih dahulu dari CircleLine HeadQuarter dan Abednego (AbedNego Galih Krisditama) dilarang keras.
+
+================================================================================
+4. DISCLAIMER OF WARRANTY / PENAFIAN GARANSI
+================================================================================
+
+EN:
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED. IN NO EVENT SHALL THE ORIGINAL CREATORS BE LIABLE FOR INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES ARISING FROM UNAUTHORIZED MODIFICATIONS OR IMPROPER ENVIRONMENT CONFIGURATION.
+
+ID:
+SEJAUH DIIZINKAN OLEH HUKUM YANG BERLAKU, PERANGKAT LUNAK INI DISEDIAKAN "SEBAGAIMANA ADANYA" ("AS IS") TANPA GARANSI DALAM BENTUK APA PUN. PENCIPTA ASLI TIDAK BERTANGGUNG JAWAB ATAS KERUGIAN AKIBAT MODIFIKASI TANPA IZIN MAUPUN KESALAHAN KONFIGURASI LINGKUNGAN DEPLOYMENT OLEH PIHAK LAIN.
