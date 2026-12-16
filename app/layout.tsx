@@ -1,15 +1,22 @@
 import type { Metadata, Viewport } from 'next';
 import { GeistSans } from 'geist/font/sans';
 import { GeistMono } from 'geist/font/mono';
-import { Newsreader } from 'next/font/google';
+import localFont from 'next/font/local';
 import { ThemeProvider } from '@/components/theme-provider';
 import { PwaRegister } from '@/components/pwa/pwa-register';
 import './globals.css';
 
-const newsreader = Newsreader({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  style: ['normal', 'italic'],
+// Newsreader is self-hosted (from @fontsource/newsreader, OFL) because the
+// next/font/google loader in Next 14 fails to parse current Google Fonts URLs.
+const newsreader = localFont({
+  src: [
+    { path: './fonts/newsreader-latin-400-normal.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/newsreader-latin-400-italic.woff2', weight: '400', style: 'italic' },
+    { path: './fonts/newsreader-latin-500-normal.woff2', weight: '500', style: 'normal' },
+    { path: './fonts/newsreader-latin-500-italic.woff2', weight: '500', style: 'italic' },
+    { path: './fonts/newsreader-latin-600-normal.woff2', weight: '600', style: 'normal' },
+    { path: './fonts/newsreader-latin-600-italic.woff2', weight: '600', style: 'italic' },
+  ],
   variable: '--font-newsreader',
   display: 'swap',
   adjustFontFallback: false,
