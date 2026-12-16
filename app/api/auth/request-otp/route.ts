@@ -312,6 +312,9 @@ export async function POST(request: NextRequest) {
       options: {
         shouldCreateUser: true,
         data: loginMetadata,
+        // Lets the sign-in link in the email (when the template has no
+        // {{ .Token }}, e.g. Supabase's default sender) complete the login too.
+        emailRedirectTo: `${request.nextUrl.origin}/auth/callback`,
       },
     });
 
