@@ -106,7 +106,7 @@ const TIER_ROLE_OPTIONS: readonly TierRoleOption[] = [
     label: 'Tier 1 — Super Admin (Full Global Access)',
     tier: 1,
     role: 'Super Admin',
-    description: 'Akses penuh seluruh 4 unit Santer Workspace, Overview, Leaderboard, Rumah Tangga, Reports & Super Admin.',
+    description: 'Akses penuh seluruh 4 unit Santher, Overview, Leaderboard, Rumah Tangga, Reports & Super Admin.',
   },
   {
     key: 'tier2_kru',

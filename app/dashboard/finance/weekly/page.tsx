@@ -1496,7 +1496,7 @@ export default function WeeklyReportPage() {
 
   const weeklyPdfFileName = useMemo(() => {
     const scopePart = isAllView ? 'Semua_Akun' : cleanFocalName;
-    return `Santer_Weekly_${sanitizeExportFileSegment(studioId)}_${sanitizeExportFileSegment(scopePart)}_${sanitizeExportFileSegment(activeMonth)}`;
+    return `Santher_Weekly_${sanitizeExportFileSegment(studioId)}_${sanitizeExportFileSegment(scopePart)}_${sanitizeExportFileSegment(activeMonth)}`;
   }, [studioId, isAllView, cleanFocalName, activeMonth]);
 
   const buildWeeklyExportPayload = useCallback(() => {

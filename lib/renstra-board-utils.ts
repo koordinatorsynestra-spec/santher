@@ -1,5 +1,5 @@
 // ============================================================================
-// SANTER WORKSPACE — RENSTRA EXECUTION BOARD PILLAR & PERSISTENCE ENGINE
+// SANTHER — RENSTRA EXECUTION BOARD PILLAR & PERSISTENCE ENGINE
 // Pure TypeScript · Zero React / Supabase runtime imports · Shared by UI, Store & Tests
 // ============================================================================
 

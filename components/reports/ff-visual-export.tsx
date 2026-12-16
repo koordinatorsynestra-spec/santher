@@ -194,7 +194,7 @@ export function FFVisualPoster({ data }: { data: FFVisualExportData }) {
 
   return (
     <VisualPosterFrame
-      footerLeft={`Santer Workspace · Financial Forecasting Snapshot · ${data.studioId}`}
+      footerLeft={`Santher · Financial Forecasting Snapshot · ${data.studioId}`}
       footerRight={`Kurs Referensi ${formatEditorialIdr(data.fxRate)} / USD`}
     >
       <PosterHeaderStrip
@@ -908,7 +908,7 @@ function PdfFFFooter({
           color: EDITORIAL_PALETTE.inkMuted,
         }}
       >
-        Santer Workspace · Financial Forecasting Vector Report · {clampText(data.studioId, 24)}
+        Santher · Financial Forecasting Vector Report · {clampText(data.studioId, 24)}
       </Text>
       <Text
         style={{

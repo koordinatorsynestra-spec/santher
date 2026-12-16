@@ -449,7 +449,7 @@ export default function ExecutiveOverviewPage() {
               setScopeView(m === 'ACTIVE_STUDIO' ? 'ACTIVE_STUDIO' : 'CONSOLIDATED')
             }
             exportConfig={{
-              fileNamePrefix: `Santer_Overview_${activeMonth.replace(/\s+/g, '_')}`,
+              fileNamePrefix: `Santher_Overview_${activeMonth.replace(/\s+/g, '_')}`,
               csvRows: exportCsvRows,
               docTitle: `Posisi Kas + Ekuitas Usaha — ${scopeBadgeLabel}`,
               docSubtitle: `${activeMonth} · Kurs Rp ${fxRate.toLocaleString('id-ID')}/USD`,

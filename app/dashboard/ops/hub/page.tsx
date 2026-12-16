@@ -463,7 +463,7 @@ export default function ManagementHubPage() {
               </span>
             </div>
             <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Pusat pengumuman resmi, agenda event, kontrak, tautan Google Drive, dan dokumen kerja Santer Workspace.
+              Pusat pengumuman resmi, agenda event, kontrak, tautan Google Drive, dan dokumen kerja Santher.
             </p>
           </div>
 
@@ -590,7 +590,7 @@ export default function ManagementHubPage() {
             <p className="text-xs text-zinc-500 dark:text-zinc-400">
               {canManagePosts
                 ? 'Klik "+ Buat Postingan" untuk membagikan pengumuman, jadwal event, tautan Drive, atau dokumen resmi.'
-                : 'Pengumuman dan dokumen dari Manajemen Santer Workspace akan tampil otomatis di sini.'}
+                : 'Pengumuman dan dokumen dari Manajemen Santher akan tampil otomatis di sini.'}
             </p>
           </div>
         ) : (

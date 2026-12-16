@@ -108,7 +108,7 @@ function LoginContent() {
       return {
         tone: 'danger' as const,
         message:
-          'Akun Anda tidak aktif atau belum terdaftar di whitelist Santer Workspace. Hubungi Super Admin.',
+          'Akun Anda tidak aktif atau belum terdaftar di whitelist Santher. Hubungi Super Admin.',
       };
     }
     if (reasonParam === 'studio_archived') {
@@ -178,7 +178,7 @@ function LoginContent() {
       normalizedEmail.length > 120 ||
       (!isBypassEmail && !EMAIL_PATTERN.test(normalizedEmail))
     ) {
-      setError('Masukkan alamat email resmi Santer Workspace Anda.');
+      setError('Masukkan alamat email resmi Santher Anda.');
       return;
     }
 
@@ -208,7 +208,7 @@ function LoginContent() {
           }
           setError(
             data.error ||
-              'Email tidak terdaftar atau akses telah dinonaktifkan. Hubungi Super Admin Santer Workspace.'
+              'Email tidak terdaftar atau akses telah dinonaktifkan. Hubungi Super Admin Santher.'
           );
           return;
         }
@@ -329,15 +329,15 @@ function LoginContent() {
       <div className="pointer-events-none absolute -top-40 -left-40 h-[520px] w-[820px] rotate-[-18deg] rounded-full bg-gradient-to-r from-white/[0.05] via-zinc-400/[0.03] to-transparent blur-3xl" />
       <div className="pointer-events-none absolute -bottom-40 -right-40 h-[520px] w-[820px] rotate-[-18deg] rounded-full bg-gradient-to-l from-white/[0.05] via-zinc-400/[0.03] to-transparent blur-3xl" />
 
-      {/* Top Left Brand Header with Santer Workspace Monogram -> Back to Landing Page */}
+      {/* Top Left Brand Header with Santher Monogram -> Back to Landing Page */}
       <Link
         href="/"
-        aria-label="Kembali ke beranda Santer Workspace"
+        aria-label="Kembali ke beranda Santher"
         className="absolute top-7 left-8 flex items-center gap-3 z-20 transition-opacity hover:opacity-80"
       >
         <BrandMark className="h-9 w-9" />
         <span className="text-sm font-semibold tracking-tight text-white">
-          Santer Workspace
+          Santher
         </span>
       </Link>
 
@@ -579,7 +579,7 @@ function LoginContent() {
 
       {/* Bottom Footer */}
       <div className="absolute bottom-6 inset-x-0 text-center text-[11px] tracking-widest uppercase text-zinc-500">
-        © 2026 Santer Workspace
+        © 2026 Santher
       </div>
     </div>
   );

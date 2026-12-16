@@ -1,5 +1,5 @@
 // ============================================================================
-// SANTER WORKSPACE — RENSTRA LIVE HR TEAM ROSTER BUILDER
+// SANTHER — RENSTRA LIVE HR TEAM ROSTER BUILDER
 // Pure TypeScript · Zero React / Supabase runtime imports · Shared by UI & Tests
 //
 // Builds the authoritative Tim Kerja roster for a studio in Renstra directly from:

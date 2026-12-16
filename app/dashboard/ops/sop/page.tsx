@@ -341,7 +341,7 @@ export default function SopAturanStudioPage() {
               )}
             </div>
             <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Panduan operasional resmi Santer Workspace — dapat diakses seluruh
+              Panduan operasional resmi Santher — dapat diakses seluruh
               tim (Tier 1–4).
             </p>
           </div>

@@ -27,11 +27,11 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: 'Santer Workspace',
-  description: 'Santer Workspace — Creative Studio Operations & Finance Portal',
+  title: 'Santher',
+  description: 'Santher — Creative Studio Operations & Finance Portal',
   appleWebApp: {
     capable: true,
-    title: 'Santer Workspace',
+    title: 'Santher',
     statusBarStyle: 'default',
   },
   icons: {

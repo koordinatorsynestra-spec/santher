@@ -1,5 +1,5 @@
 // ============================================================================
-// SANTER WORKSPACE — ACCOUNT PLATFORM CONSTRAINT & PIC ASSIGNMENT HELPERS
+// SANTHER — ACCOUNT PLATFORM CONSTRAINT & PIC ASSIGNMENT HELPERS
 // Pure TypeScript · Zero React / Next / Supabase runtime imports · Shared across
 // /api/accounts & Automated Vitest Regression Suites.
 // ============================================================================

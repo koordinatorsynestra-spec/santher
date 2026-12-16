@@ -45,7 +45,7 @@ function buildWhatsAppManifestText(
   periodKey: string,
   entries: ManifestSubmissionRecord[]
 ): string {
-  const header = `*MANIFESTASI SANTER WORKSPACE — ${periodKey.toUpperCase()}*`;
+  const header = `*MANIFESTASI SANTHER — ${periodKey.toUpperCase()}*`;
   if (entries.length === 0) {
     return `${header}\n\n(Belum ada manifestasi yang disubmit untuk periode ini.)`;
   }
@@ -418,7 +418,7 @@ export default function ManifestPage() {
       .replace(/[^a-zA-Z0-9]+/g, '-')
       .replace(/^-|-$/g, '');
     const filePrefix = isTier1Super
-      ? 'Manifestasi-Santer-Workspace'
+      ? 'Manifestasi-Santher'
       : `Manifestasi-Unit`;
     const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -540,7 +540,7 @@ export default function ManifestPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 className="text-sm font-semibold text-zinc-900 dark:text-white">
                     {isTier1Super
-                      ? `Status Manifestasi Santer Workspace (${activeMonth})`
+                      ? `Status Manifestasi Santher (${activeMonth})`
                       : `Status Manifestasi Naungan (${activeMonth})`}
                   </h2>
                   <span className="rounded-full bg-[#845E7D]/15 px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-[#7E5A79] dark:text-[#C8A2C0]">
@@ -723,7 +723,7 @@ export default function ManifestPage() {
                 required
                 value={manifestText}
                 onChange={(e) => setManifestText(e.target.value)}
-                placeholder="Alhamdulillah terimakasih Ya Allah atas segala kelancaran, kesehatan, dan rezeki yang telah Engkau berikan untuk tim kami di bulan kemarin.&#10;&#10;Di bulan ini semoga seluruh proyek berjalan lancar, dipertemukan dengan klien-klien baik, tim selalu kompak, sehat, dan dilimpahkan rezeki yang berkah bagi studio serta keluarga besar Santer Workspace. Aamiin..."
+                placeholder="Alhamdulillah terimakasih Ya Allah atas segala kelancaran, kesehatan, dan rezeki yang telah Engkau berikan untuk tim kami di bulan kemarin.&#10;&#10;Di bulan ini semoga seluruh proyek berjalan lancar, dipertemukan dengan klien-klien baik, tim selalu kompak, sehat, dan dilimpahkan rezeki yang berkah bagi studio serta keluarga besar Santher. Aamiin..."
                 className="w-full min-h-[230px] rounded-2xl border border-zinc-200/85 dark:border-white/10 bg-white dark:bg-[#161419] p-4 text-sm leading-relaxed text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400/90 focus:outline-none focus:ring-2 focus:ring-[#845E7D]/30 focus:border-[#845E7D] resize-y"
               />
 

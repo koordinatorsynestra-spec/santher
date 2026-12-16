@@ -281,7 +281,7 @@ export default function PlayfulLoginMascot({
                 ? 'verifying…'
                 : mood === 'typing'
                   ? 'watching you type'
-                  : 'santer workspace'}
+                  : 'santher'}
         </motion.span>
       </div>
     </div>

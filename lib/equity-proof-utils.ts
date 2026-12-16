@@ -1,5 +1,5 @@
 // ============================================================================
-// SANTER WORKSPACE — EQUITY MULTI-PROOF NORMALIZATION & STORAGE PATH HELPERS
+// SANTHER — EQUITY MULTI-PROOF NORMALIZATION & STORAGE PATH HELPERS
 // Pure TypeScript · Zero React / Supabase runtime imports · Shared by UI, Store & Tests
 // ============================================================================
 

@@ -101,7 +101,7 @@ export async function POST(request: NextRequest) {
         {
           ok: false,
           error:
-            'Email tidak terdaftar atau akses telah dinonaktifkan. Hubungi Super Admin Santer Workspace.',
+            'Email tidak terdaftar atau akses telah dinonaktifkan. Hubungi Super Admin Santher.',
         },
         { status: 403 }
       );

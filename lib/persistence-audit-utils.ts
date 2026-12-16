@@ -1,5 +1,5 @@
 // ============================================================================
-// SANTER WORKSPACE — SHARED PERSISTENCE & RBAC HELPERS (0 SQL MIGRATIONS)
+// SANTHER — SHARED PERSISTENCE & RBAC HELPERS (0 SQL MIGRATIONS)
 // Pure TypeScript · Zero React / Next / Supabase imports · Used by API, UI & Tests
 // ============================================================================
 
@@ -773,8 +773,8 @@ export function sanitizeSopBlocks(raw: unknown): PersistedSopBlock[] {
         String(obj.updatedAt ?? '').trim() ||
         new Date().toISOString().slice(0, 10),
       updatedBy:
-        String(obj.updatedBy ?? 'Tim Manajemen Santer Workspace').trim() ||
-        'Tim Manajemen Santer Workspace',
+        String(obj.updatedBy ?? 'Tim Manajemen Santher').trim() ||
+        'Tim Manajemen Santher',
     });
   });
 

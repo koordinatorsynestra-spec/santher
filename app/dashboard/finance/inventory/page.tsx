@@ -634,7 +634,7 @@ export default function InventarisStudioPage() {
             currency={currency}
             onCurrencyChange={(c) => setCurrency(c as Currency)}
             exportConfig={{
-              fileNamePrefix: `Santer_Inventaris_${studioId.replace(/\s+/g, '_')}`,
+              fileNamePrefix: `Santher_Inventaris_${studioId.replace(/\s+/g, '_')}`,
               csvRows: exportCsvRows,
               docTitle: `Inventaris Studio — ${studioId}`,
               docSubtitle: `${clusterName} | Koordinator: ${coord} | Kurs Rp ${fxRate.toLocaleString('id-ID')}/USD`,
@@ -742,7 +742,7 @@ export default function InventarisStudioPage() {
                 rel="noreferrer"
                 className="inline-flex items-center justify-between rounded-xl border border-zinc-200/80 dark:border-white/10 bg-white/75 dark:bg-white/5 px-3 py-1.5 text-xs font-medium text-zinc-800 dark:text-zinc-100 hover:bg-[#845E7D] hover:text-white dark:hover:bg-[#845E7D] dark:hover:text-zinc-100 transition-colors"
               >
-                <span>Master Sheet Inventaris (Santer Workspace)</span>
+                <span>Master Sheet Inventaris (Santher)</span>
                 <span>&#8599;</span>
               </a>
             </div>

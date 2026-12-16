@@ -1,5 +1,5 @@
 // ============================================================================
-// SANTER WORKSPACE — STUDIO PAYROLL, ALLOWANCES, FIXED EXPENSES & SHU DATABASE
+// SANTHER — STUDIO PAYROLL, ALLOWANCES, FIXED EXPENSES & SHU DATABASE
 // Pure TypeScript · Zero React/Next/Supabase runtime imports · Shared across
 // Payroll Database Tab, Financial Forecasting Sync, API Route & Vitest.
 // ============================================================================
@@ -357,7 +357,7 @@ export function getDefaultStudioPayrollDatabase(
   return applyDefaultSignaturesToDatabase({
     studioId: key || 'synestra',
     studioName: fallbackName,
-    studioNiche: 'Santer Workspace Creative Unit',
+    studioNiche: 'Santher Creative Unit',
     studioAddress: '',
     studioCity: hrDefaults?.studioCity ?? 'Magelang',
     koordinatorName: hrDefaults?.koordinatorName ?? '',

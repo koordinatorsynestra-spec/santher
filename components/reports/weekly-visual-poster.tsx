@@ -21,7 +21,7 @@ import {
 export function WeeklyVisualPoster({ data }: { data: WeeklyVisualExportData }) {
   return (
     <VisualPosterFrame
-      footerLeft={`Santer Workspace · Weekly Visual Report · ${data.studioId}`}
+      footerLeft={`Santher · Weekly Visual Report · ${data.studioId}`}
       footerRight={`Kurs Referensi ${formatEditorialIdr(data.fxRate)} / USD`}
     >
       <PosterHeaderStrip

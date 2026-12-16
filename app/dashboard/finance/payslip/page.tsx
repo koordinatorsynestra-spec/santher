@@ -999,7 +999,7 @@ export default function PayslipGeneratorPage() {
   const payslipStudioNiche =
     payslipStudioProfile?.niche ||
     STUDIO_ROSTERS[form.studio as StudioId]?.niche ||
-    'SANTER WORKSPACE UNIT';
+    'SANTHER UNIT';
 
   const invoiceLogoUrl = getStudioLogoUrl(activeStudioId, store.studioProfiles);
   const invoiceLogoSurface = getStudioLogoSurface(activeStudioId);
@@ -1007,7 +1007,7 @@ export default function PayslipGeneratorPage() {
   const invoiceStudioNiche =
     invoiceStudioProfile?.niche ||
     STUDIO_ROSTERS[activeStudioId]?.niche ||
-    'SANTER WORKSPACE UNIT';
+    'SANTHER UNIT';
 
   const ffTeamPayrollPresets = useMemo(
     () =>
@@ -3590,7 +3590,7 @@ export default function PayslipGeneratorPage() {
                               ✳
                             </span>
                             <span className="font-semibold text-sm text-slate-900">
-                              Santer Workspace
+                              Santher
                             </span>
                           </div>
                         )}

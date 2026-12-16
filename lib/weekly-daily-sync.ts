@@ -1,5 +1,5 @@
 // ============================================================================
-// SANTER WORKSPACE — PURE PER-WEEK & FULL-MONTH DAILY -> WEEKLY SYNC AGGREGATOR
+// SANTHER — PURE PER-WEEK & FULL-MONTH DAILY -> WEEKLY SYNC AGGREGATOR
 // Pure TypeScript · Zero React / Next / Supabase imports · Single Source of Truth
 // ============================================================================
 

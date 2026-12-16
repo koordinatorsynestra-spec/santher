@@ -214,7 +214,7 @@ export function canAccessRumahUsahaUnit(
 }
 
 /**
- * Enforces Santer Workspace's 4-Tier + PIC Keuangan + Rumah Tangga + Management Hub route access matrix.
+ * Enforces Santher's 4-Tier + PIC Keuangan + Rumah Tangga + Management Hub route access matrix.
  */
 export function isRouteAllowedForUser(
   pathname: string,

@@ -1,7 +1,7 @@
 import React from 'react';
 
 /**
- * Crisp 128x128 PNG data URI of the Santer Workspace ("SW") rounded-square monogram.
+ * Crisp 128x128 PNG data URI of the Santher ("SW") rounded-square monogram.
  * Safe for @react-pdf/renderer <Image src={...} />, HTML/DOC exports, and offline PDF covers
  * without external network/file dependencies.
  */
@@ -23,7 +23,7 @@ export const SANTER_BRAND_MARK_SVG_DATA_URI =
   );
 
 /**
- * Santer Workspace ("SW") crisp geometric rounded-square SVG monogram component.
+ * Santher ("SW") crisp geometric rounded-square SVG monogram component.
  * Automatically adapts to Light & Dark Atmosphere Glass theme surfaces.
  */
 export function BrandMark({
@@ -84,7 +84,7 @@ export function BrandWordmark({ className = '' }: { className?: string }) {
     <span
       className={`text-[13px] font-medium tracking-[-0.015em] text-zinc-900 dark:text-zinc-50 ${className}`}
     >
-      Santer Workspace
+      Santher
     </span>
   );
 }

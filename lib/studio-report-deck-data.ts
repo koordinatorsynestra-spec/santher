@@ -1,5 +1,5 @@
 /**
- * Santer Workspace — Studio Weekly & Monthly Account Breakdown Deck Data Builder
+ * Santher — Studio Weekly & Monthly Account Breakdown Deck Data Builder
  *
  * Pure TypeScript · Zero React / @react-pdf / DOM / Supabase runtime imports.
  * Aggregates live studio accounts, order entries, HR TIM KERJA roster, rolling

@@ -71,7 +71,7 @@ export interface IslandExportConfig {
 }
 
 export interface DynamicIslandToolbarProps {
-  /** Override studio badge label on Santer Workspace-wide global pages (e.g. 'Global Santer Workspace'). */
+  /** Override studio badge label on Santher-wide global pages (e.g. 'Global Santher'). */
   studioScopeLabel?: string;
   /** Hide studio selector when page is strictly global (e.g. Household / Admin). */
   allowStudioSwitch?: boolean;

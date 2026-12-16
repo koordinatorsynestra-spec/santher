@@ -31,7 +31,7 @@ export function MonthlyVisualPoster({
 
   return (
     <VisualPosterFrame
-      footerLeft={`Santer Workspace · Monthly Visual Summary · ${data.studioId} (${data.niche})`}
+      footerLeft={`Santher · Monthly Visual Summary · ${data.studioId} (${data.niche})`}
       footerRight={`Kurs Referensi ${formatEditorialIdr(data.fxRate)} / USD`}
     >
       <PosterHeaderStrip

@@ -264,7 +264,7 @@ export default function DashboardMobileNav({
             key="mobile-menu-drawer"
             role="dialog"
             aria-modal="true"
-            aria-label="Santer Workspace Navigation Menu"
+            aria-label="Santher Navigation Menu"
             initial={{ opacity: 0, y: 28 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 24 }}
@@ -276,7 +276,7 @@ export default function DashboardMobileNav({
               <div className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full bg-[#845E7D] dark:bg-[#C8A2C0]" />
                 <span className="text-xs font-semibold tracking-wide text-zinc-800 dark:text-[#F3EEF2]">
-                  Santer Workspace Navigation
+                  Santher Navigation
                 </span>
               </div>
               <button

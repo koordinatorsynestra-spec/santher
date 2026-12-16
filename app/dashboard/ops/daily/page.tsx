@@ -3820,7 +3820,7 @@ export default function DailySheetAdminPage() {
       effectiveAccountId === 'ALL'
         ? 'Semua_Akun'
         : cleanAccountName(focusedAccountMeta?.name ?? store.currentViewer.name);
-    return `Santer_Daily_${sanitizeExportFileSegment(studioId)}_${sanitizeExportFileSegment(scopePart)}_${sanitizeExportFileSegment(activeMonth)}`;
+    return `Santher_Daily_${sanitizeExportFileSegment(studioId)}_${sanitizeExportFileSegment(scopePart)}_${sanitizeExportFileSegment(activeMonth)}`;
   }, [
     effectiveAccountId,
     focusedAccountMeta?.name,

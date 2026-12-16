@@ -1,5 +1,5 @@
 // ============================================================================
-// SANTER WORKSPACE — DETERMINISTIC HR ROSTER GROUPING, SORTING & REORDERING
+// SANTHER — DETERMINISTIC HR ROSTER GROUPING, SORTING & REORDERING
 // Pure TypeScript · Zero React / Supabase runtime imports · Shared by UI & Tests
 //
 // Enforces Strict 1-Person-1-Card Placement across the HR Database:
@@ -208,7 +208,7 @@ export function getExecutiveTier(
 }
 
 /**
- * Legacy pinned primary studio hook — pure DB-driven in Santer Workspace (returns `null`).
+ * Legacy pinned primary studio hook — pure DB-driven in Santher (returns `null`).
  */
 export function getPinnedPrimaryStudioSlug(
   _p: HrPersonGroupInput

@@ -1639,7 +1639,7 @@ describe('Monthly Report Deck — Smart Category 1 Grouping, Wide Multi-Col Note
           templateId: 'helios',
           fontMode: 'auto',
         })
-      ).toBe('Santer_Monthly_Report_Desember_2026.pdf');
+      ).toBe('Santher_Monthly_Report_Desember_2026.pdf');
       expect(
         formatDeckPdfFilename({
           cadence: 'weekly',
@@ -1648,7 +1648,7 @@ describe('Monthly Report Deck — Smart Category 1 Grouping, Wide Multi-Col Note
           templateId: 'helios',
           fontMode: 'auto',
         })
-      ).toBe('Santer_Weekly_Report_Desember_2026_W1.pdf');
+      ).toBe('Santher_Weekly_Report_Desember_2026_W1.pdf');
     });
   });
 });

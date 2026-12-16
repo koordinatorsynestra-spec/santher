@@ -1,5 +1,5 @@
 // ============================================================================
-// SANTER WORKSPACE — CANONICAL STUDIO ARCHIVE GUARD & HR CASCADE HELPERS
+// SANTHER — CANONICAL STUDIO ARCHIVE GUARD & HR CASCADE HELPERS
 // Pure TypeScript · Zero React / Next / Supabase Runtime Imports
 // Used by Auth Routes, Edge Middleware, Store, Admin Panel & HR Directory.
 // ============================================================================

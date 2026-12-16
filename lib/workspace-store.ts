@@ -186,7 +186,7 @@ export type StudioSlug =
 
 export type StudioUnitType = 'studio' | 'project';
 
-/** Canonical Santer Workspace unit scope slug (3 Studios + 1 Project Graviora). */
+/** Canonical Santher unit scope slug (3 Studios + 1 Project Graviora). */
 export type StudioScopeSlug = StudioSlug;
 
 export type ViewerTier = 1 | 2 | 3 | 4;
@@ -1042,7 +1042,7 @@ export interface WorkspaceStoreState {
   lastLedgerSyncAt: string;
 }
 
-/** 3 Official Studios + 1 Project (Graviora) = 4 Active Santer Workspace Units */
+/** 3 Official Studios + 1 Project (Graviora) = 4 Active Santher Units */
 export const STUDIO_LIST: readonly StudioId[] = [
   'Synestra',
   'Imajiro',
@@ -1131,10 +1131,10 @@ export const EXTRA_STUDIO_SCOPE_META: Record<
 };
 
 export const STUDIO_CLUSTERS: Record<StudioId, string> = {
-  Synestra: 'Santer Workspace',
-  Imajiro: 'Santer Workspace',
-  Clove: 'Santer Workspace',
-  Graviora: 'Santer Workspace (Project — Ilustrasi GFS)',
+  Synestra: 'Santher',
+  Imajiro: 'Santher',
+  Clove: 'Santher',
+  Graviora: 'Santher (Project — Ilustrasi GFS)',
 };
 
 export const VIEWER_ROLE_LIST: readonly ViewerRole[] = [
@@ -1645,7 +1645,7 @@ export function userHasRole(
 }
 
 /**
- * Official Santer Workspace cluster grouping (Synestra, Imajiro, Clove, Graviora).
+ * Official Santher cluster grouping (Synestra, Imajiro, Clove, Graviora).
  */
 export const STUDIO_CLUSTER_MEMBERS: Record<string, readonly StudioSlug[]> = {
   santer: ['synestra', 'imajiro', 'clove', 'graviora'],
@@ -2230,7 +2230,7 @@ export const STUDIO_ROSTERS: Record<StudioId, StudioRosterProfile> = {
 };
 
 /**
- * Computes deduplicated count of active team members across Santer Workspace (HR + active unit rosters).
+ * Computes deduplicated count of active team members across Santher (HR + active unit rosters).
  */
 export function getTotalActiveTeamMembers(
   hrMembers: readonly HrMemberRecord[] = [],
@@ -2607,7 +2607,7 @@ export function makeHrDocPreviewSvgDataUri(
     <rect width="640" height="400" fill="#F8F8F6"/>
     <rect x="20" y="20" width="600" height="360" fill="#FFFFFF" stroke="#111111" stroke-width="2"/>
     <rect x="20" y="20" width="600" height="48" fill="#3843D0"/>
-    <text x="44" y="49" fill="#FFFFFF" font-family="ui-monospace, monospace" font-size="13" font-weight="700">✳ SANTER WORKSPACE PERSONNEL VAULT // ${docCode}</text>
+    <text x="44" y="49" fill="#FFFFFF" font-family="ui-monospace, monospace" font-size="13" font-weight="700">✳ SANTHER PERSONNEL VAULT // ${docCode}</text>
     <text x="596" y="49" text-anchor="end" fill="#FFFFFF" font-family="ui-monospace, monospace" font-size="12">[✓] VERIFIED</text>
     <text x="44" y="112" fill="#111111" font-family="Georgia, serif" font-size="26">${docTitle}</text>
     <text x="44" y="148" fill="#52525B" font-family="ui-monospace, monospace" font-size="14">Nama Personel: ${memberName}</text>
@@ -2615,7 +2615,7 @@ export function makeHrDocPreviewSvgDataUri(
     <line x1="44" y1="204" x2="596" y2="204" stroke="#111111" stroke-opacity="0.2"/>
     <rect x="44" y="226" width="552" height="90" fill="#EFECE6" stroke="#111111" stroke-width="1"/>
     <text x="64" y="258" fill="#111111" font-family="ui-monospace, monospace" font-size="12" font-weight="700">ARCHIVE CHECKSUM: SW-HR-${docCode}-2026-OK</text>
-    <text x="64" y="284" fill="#52525B" font-family="ui-monospace, monospace" font-size="12">Dokumen resmi telah diverifikasi oleh HR &amp; Compliance Santer Workspace.</text>
+    <text x="64" y="284" fill="#52525B" font-family="ui-monospace, monospace" font-size="12">Dokumen resmi telah diverifikasi oleh HR &amp; Compliance Santher.</text>
     <text x="44" y="352" fill="#3843D0" font-family="ui-monospace, monospace" font-size="12" font-weight="700">STATUS: [✓] DOKUMEN LENGKAP &amp; AKTIF</text>
   </svg>`;
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
@@ -2707,7 +2707,7 @@ export function makeProofSvgDataUri(
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="560" height="280" viewBox="0 0 560 280">
     <rect width="560" height="280" fill="#F8F8F6"/>
     <rect x="16" y="16" width="528" height="248" fill="#FFFFFF" stroke="#111111" stroke-width="2"/>
-    <text x="36" y="56" fill="#3843D0" font-family="ui-monospace, monospace" font-size="12" font-weight="700">✳ SANTER WORKSPACE TREASURY // VERIFIED PROOF SNAPSHOT</text>
+    <text x="36" y="56" fill="#3843D0" font-family="ui-monospace, monospace" font-size="12" font-weight="700">✳ SANTHER TREASURY // VERIFIED PROOF SNAPSHOT</text>
     <text x="36" y="96" fill="#111111" font-family="Georgia, serif" font-size="22">${institution} — ${studioId}</text>
     <text x="36" y="138" fill="#3843D0" font-family="ui-monospace, monospace" font-size="24" font-weight="700">${amountFormatted}</text>
     <line x1="36" y1="168" x2="524" y2="168" stroke="#111111" stroke-opacity="0.25"/>
@@ -3214,7 +3214,7 @@ export interface FFBottomSummaryResult {
 }
 
 /**
- * Computes the official Santer Workspace Financial Forecasting (FF) bottom summary:
+ * Computes the official Santher Financial Forecasting (FF) bottom summary:
  * - Estimasi Laba = Estimasi Pendapatan - Estimasi Pengeluaran (CPM)
  * - Notes Koordinator: Transferred (exact sum of paid FF items) & Level 1/2/3 target gaps
  * - Total Kas Studio:
@@ -6874,7 +6874,7 @@ export function applyLazyModulePayloadToStore(
         content: parsed.content ?? doc.content,
         bullets: Array.isArray(parsed.bullets) ? parsed.bullets : [],
         updatedAt: doc.updated_at?.slice(0, 10) ?? '2026-10-01',
-        updatedBy: parsed.updatedBy ?? 'Tim Manajemen Santer Workspace',
+        updatedBy: parsed.updatedBy ?? 'Tim Manajemen Santher',
       };
     });
     return { ...base, sopBlocks: nextSopBlocks };

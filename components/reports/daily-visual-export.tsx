@@ -133,7 +133,7 @@ export function capDailyProportionSegmentsForPdf(
 export function DailyVisualPoster({ data }: { data: DailyVisualExportData }) {
   return (
     <VisualPosterFrame
-      footerLeft={`Santer Workspace · Daily Sheet Visual Snapshot · ${data.studioId}`}
+      footerLeft={`Santher · Daily Sheet Visual Snapshot · ${data.studioId}`}
       footerRight={`Kurs Referensi ${formatEditorialIdr(data.fxRate)} / USD`}
     >
       <PosterHeaderStrip
@@ -1109,7 +1109,7 @@ export function DailyVisualPdfDocument({
               color: EDITORIAL_PALETTE.inkMuted,
             }}
           >
-            Santer Workspace · Daily Sheet Vector Report · {clampText(data.studioId, 24)}
+            Santher · Daily Sheet Vector Report · {clampText(data.studioId, 24)}
           </Text>
           <Text
             style={{

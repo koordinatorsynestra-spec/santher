@@ -1,5 +1,5 @@
 /**
- * Santer Workspace — Monthly Report Deck Templates (6 Distinct Layouts + Palettes),
+ * Santher — Monthly Report Deck Templates (6 Distinct Layouts + Palettes),
  * Safe Font Pairing & Override System, Smart Category 1 Payroll/Allowance Grouping,
  * Zero-Overlap Multi-Column Notes Splitter & 6-Category 2-Column CPM Balancer.
  *
@@ -2122,7 +2122,7 @@ const MRG_SLUG_ALIASES: Readonly<Record<string, CanonicalMrgStudioSlug>> = {
 
 /**
  * Normalizes studio IDs, slugs, and aliases into one of the 4 canonical
- * Santer Workspace MRG unit slugs (`synestra`, `imajiro`, `clove`, `graviora`).
+ * Santher MRG unit slugs (`synestra`, `imajiro`, `clove`, `graviora`).
  */
 export function normalizeMrgStudioSlug(
   raw?: string | null
@@ -3189,7 +3189,7 @@ export function formatDeckPdfFilename(params: {
   const fontSuffix = params.fontMode === 'auto' ? '' : `_${params.fontMode}`;
   const appendixSuffix = params.includeProofAppendix ? '_Full_Bukti_SS' : '';
   if (params.cadence === 'weekly') {
-    return `Santer_Weekly_Report_${safeMonth}_W${params.selectedWeek}${templateSuffix}${fontSuffix}${appendixSuffix}.pdf`;
+    return `Santher_Weekly_Report_${safeMonth}_W${params.selectedWeek}${templateSuffix}${fontSuffix}${appendixSuffix}.pdf`;
   }
-  return `Santer_Monthly_Report_${safeMonth}${templateSuffix}${fontSuffix}${appendixSuffix}.pdf`;
+  return `Santher_Monthly_Report_${safeMonth}${templateSuffix}${fontSuffix}${appendixSuffix}.pdf`;
 }

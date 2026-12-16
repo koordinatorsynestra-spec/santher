@@ -130,7 +130,7 @@ export async function verifyActiveApiCaller(): Promise<VerifyActiveApiCallerResu
   const actorLabel =
     (callerProfile.full_name ?? '').trim() ||
     callerProfile.email ||
-    'Pengguna Santer Workspace';
+    'Pengguna Santher';
 
   return { ok: true, supabaseAdmin, callerProfile, actorLabel };
 }

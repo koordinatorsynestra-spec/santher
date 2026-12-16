@@ -62,7 +62,7 @@ export interface VisualPosterFrameProps {
 
 export function VisualPosterFrame({
   children,
-  footerLeft = 'Santer Workspace · Executive Visual Report',
+  footerLeft = 'Santher · Executive Visual Report',
   footerRight,
 }: VisualPosterFrameProps) {
   return (

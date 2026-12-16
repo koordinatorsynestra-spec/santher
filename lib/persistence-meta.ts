@@ -1,5 +1,5 @@
 // ============================================================================
-// SANTER WORKSPACE — PERSISTENCE METADATA & EXPLICIT WEEK CODECS
+// SANTHER — PERSISTENCE METADATA & EXPLICIT WEEK CODECS
 // Pure TypeScript · Zero React / Supabase runtime imports · Shared by Store, Sync & Tests
 //
 // Guarantees 100% lossless round-trip across reloads for:

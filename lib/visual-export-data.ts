@@ -669,7 +669,7 @@ export function buildDailyVisualExportData(
       ? `PIC: ${focusedAcc.adminName.trim()}`
       : input.coordinator?.trim()
         ? `Koordinator: ${input.coordinator.trim()}`
-        : 'Santer Workspace Operations';
+        : 'Santher Operations';
 
   return {
     scopeMode,

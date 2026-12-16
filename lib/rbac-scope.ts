@@ -1,5 +1,5 @@
 // ============================================================================
-// SANTER WORKSPACE — SHARED RBAC SCOPE & HOME STUDIO MEMBERSHIP HELPERS
+// SANTHER — SHARED RBAC SCOPE & HOME STUDIO MEMBERSHIP HELPERS
 // Pure TypeScript · Zero React / 'use client' imports · Used by API, UI & Tests
 // ============================================================================
 

@@ -2245,7 +2245,7 @@ export default function FinancialForecastingPage() {
 
   const ffExportFileName = useMemo(
     () =>
-      `Santer_FF_${sanitizeExportFileSegment(studioId)}_${sanitizeExportFileSegment(activeMonth)}`,
+      `Santher_FF_${sanitizeExportFileSegment(studioId)}_${sanitizeExportFileSegment(activeMonth)}`,
     [studioId, activeMonth]
   );
 

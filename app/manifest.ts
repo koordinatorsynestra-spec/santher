@@ -2,9 +2,9 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Santer Workspace',
-    short_name: 'Santer',
-    description: 'Internal Creative Workspace — Santer Workspace',
+    name: 'Santher',
+    short_name: 'Santher',
+    description: 'Internal Creative Workspace — Santher',
     start_url: '/dashboard',
     scope: '/',
     display: 'standalone',

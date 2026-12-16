@@ -1,5 +1,5 @@
 // ============================================================================
-// SANTER WORKSPACE — SINGLE SOURCE OF TRUTH FINANCIAL ENGINE
+// SANTHER — SINGLE SOURCE OF TRUTH FINANCIAL ENGINE
 // Pure TypeScript · Zero React/UI Imports · Cent-Accurate USD & Integer IDR
 // ============================================================================
 
@@ -134,7 +134,7 @@ export interface PlatformFeeSpec {
 }
 
 /**
- * Canonical Santer Workspace market taxonomy normalizer:
+ * Canonical Santher market taxonomy normalizer:
  * - Maps legacy `'Open Market'` (case-insensitive) -> `'Website'`
  * - Maps legacy `'Draw Market'` / `'Other'` / `'Lainnya'` / unknown custom markets -> `'Lain-lain'`
  * - Preserves `'VGen'`, `'Fiverr'`, `'Etsy'`, `'Ko-fi'`, `'LTK'`
@@ -180,7 +180,7 @@ export function getPlatformRecognitionMode(
 }
 
 /**
- * Resolves exact Santer Workspace marketplace fee multiplier & badge case-insensitively:
+ * Resolves exact Santher marketplace fee multiplier & badge case-insensitively:
  * - VGen, PayPal-VGen, Ko-fi, Website ('Open Market'), Lain-lain ('Draw Market'), LTK: -10% fee (0.90) Upfront
  * - Fiverr: -20% fee (0.80) On-Done
  * - Etsy: -35% fee (0.65) Upfront
@@ -718,7 +718,7 @@ export interface AutoCounterResult {
 }
 
 /**
- * Canonical Santer Workspace Auto-Counter & Revenue Rollup (Google Sheet COUNTER & P METHOD parity):
+ * Canonical Santher Auto-Counter & Revenue Rollup (Google Sheet COUNTER & P METHOD parity):
  *
  * 1. UPFRONT PLATFORMS (VGen, Website, Ko-fi, LTK, Etsy, Lain-lain, plus legacy Open Market / Draw Market):
  *    - Inbox Progress (`inboxEntries` where `status === 'Place Order'` OR `status === 'Partial'`)
@@ -1340,7 +1340,7 @@ export interface OutsourceGuardrailResult {
 }
 
 /**
- * Enforces the Santer Workspace Lempar Kerjaan 30% Budget Guardrail:
+ * Enforces the Santher Lempar Kerjaan 30% Budget Guardrail:
  * - Clamps assigned freelancers to at most 3 slots.
  * - maxBudgetUsd = roundUsd(realValueUsd * 0.30).
  * - status = 'AMAN' when totalDealUsd <= maxBudgetUsd, else 'OVER_BUDGET'.
@@ -1472,7 +1472,7 @@ export interface AdminPerformanceResult {
 }
 
 /**
- * Exact Santer Workspace spreadsheet parity for Bonus & Komisi:
+ * Exact Santher spreadsheet parity for Bonus & Komisi:
  * - Bonus: pendapatanUsd < targetUsd -> { eligible: false, label: 'SEMANGAT', amountIdr: 0 }
  *          else -> { eligible: true, label: formatted, amountIdr: roundIdr(poolIdr * shareRatio) }
  * - Komisi: raw = (pendapatanUsd - targetUsd) * 0.05 * fxRate.

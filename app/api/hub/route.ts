@@ -37,7 +37,7 @@ function normalizeHubRow(raw: Record<string, unknown>) {
   const authorName =
     (typeof raw.created_by_name === 'string' ? raw.created_by_name : undefined) ??
     (typeof raw.author_name === 'string' ? raw.author_name : undefined) ??
-    'Manajemen Santer Workspace';
+    'Manajemen Santher';
 
   return {
     id: String(raw.id ?? ''),

@@ -213,7 +213,7 @@ export function exportExecutiveReportToDoc(params: {
 <body>
   <div class="Section1">
     <div style="background:#2A1F2D;color:#ffffff;padding:18px 22px;margin-bottom:18px;border-bottom:4px solid #845E7D;border-radius:10px;">
-      <div style="font-size:8.5pt;letter-spacing:0.12em;text-transform:uppercase;color:#DFC5DB;font-weight:700;margin-bottom:4px;">SANTER WORKSPACE · LAPORAN BULANAN</div>
+      <div style="font-size:8.5pt;letter-spacing:0.12em;text-transform:uppercase;color:#DFC5DB;font-weight:700;margin-bottom:4px;">SANTHER · LAPORAN BULANAN</div>
       <h1 style="font-size:17pt;margin:0 0 4px 0;color:#ffffff;">${escapeHtmlText(
         params.docTitle
       )}</h1>
@@ -499,7 +499,7 @@ function renderRosterCardsHtml(rosters: readonly ExecutiveRosterBlock[]): string
 
 function renderCoverSlideHtml(slide: ExecutiveSlideSpec): string {
   const c = slide.coverData ?? {
-    brandName: 'Santer Workspace',
+    brandName: 'Santher',
     monthLabel: slide.periodLabel,
     title: 'Monthly Report',
     logoUrl: SANTER_BRAND_MARK_PNG_DATA_URI,
@@ -575,7 +575,7 @@ function renderOverviewSlideHtml(
   return `<div data-executive-slide="true" style="width:1600px;height:900px;box-sizing:border-box;background:#FAF8FB;color:#241B27;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,sans-serif;padding:44px 56px;display:flex;flex-direction:column;gap:30px;position:relative;overflow:hidden;">
     <div style="display:flex;align-items:center;justify-content:space-between;">
       <div style="display:flex;align-items:center;gap:14px;">
-        <img src="${SANTER_BRAND_MARK_PNG_DATA_URI}" alt="Santer Workspace" style="width:36px;height:36px;border-radius:10px;background:#FFFFFF;padding:3px;border:1px solid #E5DFE8;object-fit:contain;" />
+        <img src="${SANTER_BRAND_MARK_PNG_DATA_URI}" alt="Santher" style="width:36px;height:36px;border-radius:10px;background:#FFFFFF;padding:3px;border:1px solid #E5DFE8;object-fit:contain;" />
         <div>
           <div style="font-size:11.5px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#7E5A79;">${escapeHtmlText(
             slide.badge
@@ -1140,8 +1140,8 @@ function renderSlideHtml(
   return `<div data-executive-slide="true" style="width:1600px;height:900px;box-sizing:border-box;background:#FAF8FB;color:#241B27;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,sans-serif;padding:34px 48px;display:flex;flex-direction:column;gap:18px;position:relative;overflow:hidden;">
     <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #E6E0EA;padding-bottom:12px;">
       <div style="display:flex;align-items:center;gap:12px;">
-        <img src="${SANTER_BRAND_MARK_PNG_DATA_URI}" alt="Santer Workspace" style="width:28px;height:28px;border-radius:8px;background:#FFFFFF;padding:2px;border:1px solid #E5DFE8;object-fit:contain;" />
-        <span style="font-size:12px;font-weight:800;letter-spacing:0.08em;color:#241B27;">SANTER WORKSPACE</span>
+        <img src="${SANTER_BRAND_MARK_PNG_DATA_URI}" alt="Santher" style="width:28px;height:28px;border-radius:8px;background:#FFFFFF;padding:2px;border:1px solid #E5DFE8;object-fit:contain;" />
+        <span style="font-size:12px;font-weight:800;letter-spacing:0.08em;color:#241B27;">SANTHER</span>
         <span style="background:#F4EEF6;color:#7E5A79;border:1px solid #E2D4E6;border-radius:999px;padding:4px 12px;font-size:11px;font-weight:700;letter-spacing:0.04em;">${escapeHtmlText(
           slide.badge
         )}</span>

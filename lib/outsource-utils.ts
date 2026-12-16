@@ -1,5 +1,5 @@
 // ============================================================================
-// SANTER WORKSPACE — LEMPAR KERJAAN & DAILY SHEET ACCOUNT SCOPING + SORTING HELPERS
+// SANTHER — LEMPAR KERJAAN & DAILY SHEET ACCOUNT SCOPING + SORTING HELPERS
 // Pure TypeScript · Zero React / Next / Supabase runtime imports · Shared across
 // Daily Sheet UI, Store Diff-Sync & Automated Vitest Regression Suites.
 // ============================================================================

@@ -1,5 +1,5 @@
 // ============================================================================
-// SANTER WORKSPACE — EXECUTIVE OVERVIEW LIVE HR & PAYROLL CPM SYNC HELPERS
+// SANTHER — EXECUTIVE OVERVIEW LIVE HR & PAYROLL CPM SYNC HELPERS
 // Pure TypeScript · Zero React / Next / Supabase runtime imports · Shared across
 // Executive Overview UI & Automated Vitest Regression Suites.
 // ============================================================================

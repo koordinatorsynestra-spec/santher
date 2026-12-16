@@ -184,7 +184,7 @@ export default function HomePage() {
 
         {/* ZONE 2 — Sculptural Centerpiece */}
         <section
-          aria-label="Santer Workspace Portal"
+          aria-label="Santher Portal"
           className="flex min-h-0 flex-1 flex-col items-center justify-center px-6 text-center"
         >
           <motion.div

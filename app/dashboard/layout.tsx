@@ -1090,7 +1090,7 @@ export default function DashboardLayout({
     return (
       <div
         aria-busy="true"
-        aria-label="Memuat workspace Santer Workspace"
+        aria-label="Memuat workspace Santher"
         className="sw-workspace flex h-screen w-full max-w-[100vw] overflow-hidden antialiased"
       >
         {/* Neutral Left Rail Skeleton (Logo + Generic Pulse Bars ONLY — ZERO Nav Labels) */}
@@ -1291,7 +1291,7 @@ export default function DashboardLayout({
                   : 'opacity-0 translate-x-2 group-hover/rail:opacity-100 group-hover/rail:translate-x-0'
               }`}
             >
-              Santer Workspace
+              Santher
             </span>
           </span>
 
@@ -1631,12 +1631,12 @@ export default function DashboardLayout({
 
         {/* 2A. Slim Sticky Mobile Header (md:hidden, h-12 px-3) */}
         <header className="md:hidden sticky top-0 shrink-0 h-12 px-3 border-b border-black/5 dark:border-white/[0.06] bg-[#FCFBFD]/95 dark:bg-[#161419]/95 backdrop-blur-xl flex items-center justify-between gap-2 z-30">
-          {/* Left: Santer Workspace logo + current page title (truncated cleanly) */}
+          {/* Left: Santher logo + current page title (truncated cleanly) */}
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <Link
               href={defaultRouteForRole}
               prefetch={false}
-              aria-label="Santer Workspace home"
+              aria-label="Santher home"
               className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
             >
               <BrandMark className="h-6 w-6" />
@@ -1646,7 +1646,7 @@ export default function DashboardLayout({
                 {currentNavMeta.label}
               </p>
               <p className="truncate text-[9px] font-medium text-[#6E6472] dark:text-[#8E8690]">
-                Santer Workspace · {store.lastLedgerSyncAt}
+                Santher · {store.lastLedgerSyncAt}
               </p>
             </div>
           </div>
@@ -1798,11 +1798,11 @@ export default function DashboardLayout({
 
         {/* 2B. Anti-Collision Desktop Top Floating Bar (md:+) */}
         <header className="hidden md:flex shrink-0 h-12 xl:h-14 px-3 xl:px-5 2xl:px-6 items-center justify-between gap-2 xl:gap-3">
-          {/* Left Side: Santer Workspace > Current Page Title + Saved Status */}
+          {/* Left Side: Santher > Current Page Title + Saved Status */}
           <div className="flex min-w-0 items-center gap-2">
             <div className="sw-bar flex min-w-0 max-w-[195px] lg:max-w-[250px] xl:max-w-[350px] 2xl:max-w-none items-center gap-1.5 xl:gap-2 rounded-full px-3 xl:px-4 py-1 xl:py-1.5 text-xs">
               <span className="hidden font-semibold tracking-tight text-[#2A1F2D] lg:inline dark:text-[#F3EEF2]">
-                Santer Workspace
+                Santher
               </span>
               <span className="hidden text-[#928A96] lg:inline">
                 &gt;

@@ -1422,8 +1422,8 @@ export function MonthlyReportPdfDocument({
     ? `Total Omzet Mingguan (${weekLabel})`
     : 'Total Omzet Bulanan';
   const omzetHeroSubtitle = isWeekly
-    ? `Akumulasi realisasi omzet seluruh unit Santer Workspace (${weekLabel} · ${activeMonth})`
-    : `Akumulasi realisasi omzet seluruh unit Santer Workspace (${activeMonth})`;
+    ? `Akumulasi realisasi omzet seluruh unit Santher (${weekLabel} · ${activeMonth})`
+    : `Akumulasi realisasi omzet seluruh unit Santher (${activeMonth})`;
 
   const getUnitHeadlineUsd = (u: MonthlyReportStudioSlideItem): number =>
     isWeekly
@@ -1883,8 +1883,8 @@ export function MonthlyReportPdfDocument({
 
   return (
     <Document
-      title={`Santer Workspace ${isWeekly ? 'Weekly' : 'Monthly'} Report - ${periodDisplayLabel}`}
-      author="Santer Workspace"
+      title={`Santher ${isWeekly ? 'Weekly' : 'Monthly'} Report - ${periodDisplayLabel}`}
+      author="Santher"
       subject={`Executive 16:9 ${isWeekly ? 'Weekly' : 'Monthly'} Report (${periodDisplayLabel})`}
     >
       {/* =================================================================== */}
@@ -1970,7 +1970,7 @@ export function MonthlyReportPdfDocument({
                   letterSpacing: 2.6,
                 }}
               >
-                SANTER WORKSPACE
+                SANTHER
               </Text>
             </View>
 
@@ -2045,7 +2045,7 @@ export function MonthlyReportPdfDocument({
                   color: '#64748B',
                 }}
               >
-                Santer Workspace
+                Santher
               </Text>
               <Text
                 style={{
@@ -2062,7 +2062,7 @@ export function MonthlyReportPdfDocument({
       )}
 
       {/* =================================================================== */}
-      {/* PAGE 2 — OVERVIEW SANTER WORKSPACE (6 DISTINCT TEMPLATE LAYOUTS)    */}
+      {/* PAGE 2 — OVERVIEW SANTHER (6 DISTINCT TEMPLATE LAYOUTS)    */}
       {/* =================================================================== */}
       {includeCoverAndOverview && (
         <Page
@@ -2521,7 +2521,7 @@ export function MonthlyReportPdfDocument({
                   ]}
                 >
                   <View>
-                    <Text style={s.eyebrowAccent}>Overview Santer Workspace</Text>
+                    <Text style={s.eyebrowAccent}>Overview Santher</Text>
                     <Text style={[s.titleDark, { fontSize: 17, marginTop: 2 }]}>
                       Posisi Keuangan &amp; Skala Usaha
                     </Text>
@@ -2751,7 +2751,7 @@ export function MonthlyReportPdfDocument({
                   }}
                 >
                   <View>
-                    <Text style={s.eyebrowAccent}>Overview Santer Workspace</Text>
+                    <Text style={s.eyebrowAccent}>Overview Santher</Text>
                     <Text style={[s.titleDark, { marginTop: 2 }]}>
                       Posisi Keuangan &amp; Skala Usaha
                     </Text>
@@ -3670,7 +3670,7 @@ export function MonthlyReportPdfDocument({
                     isBoardroom ? { color: '#F59E0B' } : {},
                   ]}
                 >
-                  SANTER WORKSPACE
+                  SANTHER
                 </Text>
                 <Text
                   style={{
@@ -5663,7 +5663,7 @@ export function MonthlyReportPdfDocument({
                 letterSpacing: 2.6,
               }}
             >
-              SANTER WORKSPACE
+              SANTHER
             </Text>
           </View>
 
@@ -5738,7 +5738,7 @@ export function MonthlyReportPdfDocument({
                 color: '#64748B',
               }}
             >
-              Santer Workspace
+              Santher
             </Text>
             <Text
               style={{

@@ -610,8 +610,8 @@ export default function GeneralReportDownloadPage() {
     ? `Total Omzet Mingguan (${weekLabel})`
     : 'Total Omzet Bulanan';
   const omzetHeroSubtitle = isWeeklyDeck
-    ? `Akumulasi realisasi omzet seluruh unit Santer Workspace (${weekLabel} · ${activeMonth})`
-    : `Akumulasi realisasi omzet seluruh unit Santer Workspace (${activeMonth})`;
+    ? `Akumulasi realisasi omzet seluruh unit Santher (${weekLabel} · ${activeMonth})`
+    : `Akumulasi realisasi omzet seluruh unit Santher (${activeMonth})`;
 
   const handleSelectDeckTemplate = (nextId: MonthlyDeckTemplateId) => {
     const resolved = resolveMonthlyDeckTemplate(nextId).id;
@@ -1164,7 +1164,7 @@ export default function GeneralReportDownloadPage() {
     });
   };
 
-  const filePrefix = `Santer_Full_Report_${activeMonth.replace(/\s+/g, '_')}`;
+  const filePrefix = `Santher_Full_Report_${activeMonth.replace(/\s+/g, '_')}`;
 
   async function handleQuickStudioPdfDownload(kind: 'weekly' | 'monthly') {
     if (busyQuickPdf || busyFormat) return;
@@ -1382,7 +1382,7 @@ export default function GeneralReportDownloadPage() {
           hrTalents: quickHrTalents,
           liveRevenueByPeriodAndStudio,
         });
-        downloadName = `Santer_Weekly_Report_${safeStudioPart}_${safePeriodPart}_W${selectedWeek}.pdf`;
+        downloadName = `Santher_Weekly_Report_${safeStudioPart}_${safePeriodPart}_W${selectedWeek}.pdf`;
       } else {
         const { generateStudioMonthlyReportPdfBlob } = await import(
           '@/components/reports/studio-monthly-report-pdf'
@@ -1453,7 +1453,7 @@ export default function GeneralReportDownloadPage() {
           studioNotes,
           liveRevenueByPeriodAndStudio,
         });
-        downloadName = `Santer_Monthly_Report_${safeStudioPart}_${safePeriodPart}.pdf`;
+        downloadName = `Santher_Monthly_Report_${safeStudioPart}_${safePeriodPart}.pdf`;
       }
 
       const blobUrl = URL.createObjectURL(blob);
@@ -1568,7 +1568,7 @@ export default function GeneralReportDownloadPage() {
     return (
       <div className="min-h-[60vh] flex items-center justify-center p-8">
         <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
-          Memuat Laporan Santer Workspace...
+          Memuat Laporan Santher...
         </span>
       </div>
     );
@@ -2597,7 +2597,7 @@ export default function GeneralReportDownloadPage() {
                         }}
                         className="text-xs font-semibold uppercase tracking-[0.22em] text-[#141218]"
                       >
-                        SANTER WORKSPACE
+                        SANTHER
                       </span>
                     </div>
 
@@ -2630,7 +2630,7 @@ export default function GeneralReportDownloadPage() {
                     {/* Bottom Hairline Divider + 2-Side Footer */}
                     <div className="relative z-10 border-t border-slate-200/90 pt-3.5 flex items-center justify-between gap-4 text-xs">
                       <span className="text-slate-500">
-                        Santer Workspace
+                        Santher
                       </span>
                       <span
                         style={{
@@ -2743,7 +2743,7 @@ export default function GeneralReportDownloadPage() {
                               }}
                               className="text-[10px] font-bold uppercase tracking-[0.2em]"
                             >
-                              OVERVIEW SANTER WORKSPACE · {periodUpperLabel}
+                              OVERVIEW SANTHER · {periodUpperLabel}
                             </div>
                             <h2
                               style={{
@@ -2816,7 +2816,7 @@ export default function GeneralReportDownloadPage() {
                               }}
                               className="text-[10px] font-bold uppercase tracking-[0.2em]"
                             >
-                              SANTER WORKSPACE EXECUTIVE DISPATCH · {periodUpperLabel}
+                              SANTHER EXECUTIVE DISPATCH · {periodUpperLabel}
                             </div>
                             <h2
                               style={{
@@ -2971,7 +2971,7 @@ export default function GeneralReportDownloadPage() {
                                 style={{ color: P.accent }}
                                 className="text-[10px] font-bold uppercase tracking-widest block"
                               >
-                                Overview Santer Workspace
+                                Overview Santher
                               </span>
                               <h2
                                 style={{
@@ -3178,7 +3178,7 @@ export default function GeneralReportDownloadPage() {
                                 }}
                                 className="text-[10px] font-bold uppercase tracking-[0.18em] block"
                               >
-                                Overview Santer Workspace
+                                Overview Santher
                               </span>
                               <h2
                                 style={{
@@ -4040,7 +4040,7 @@ export default function GeneralReportDownloadPage() {
                           }}
                           className="text-[10px] font-bold uppercase tracking-[0.22em]"
                         >
-                          SANTER WORKSPACE
+                          SANTHER
                         </div>
                         <h2
                           style={{
@@ -5770,7 +5770,7 @@ export default function GeneralReportDownloadPage() {
                         }}
                         className="text-xs font-semibold uppercase tracking-[0.22em] text-[#141218]"
                       >
-                        SANTER WORKSPACE
+                        SANTHER
                       </span>
                     </div>
 
@@ -5803,7 +5803,7 @@ export default function GeneralReportDownloadPage() {
                     {/* Bottom Hairline Divider + 2-Side Footer */}
                     <div className="relative z-10 border-t border-slate-200/90 pt-3.5 flex items-center justify-between gap-4 text-xs">
                       <span className="text-slate-500">
-                        Santer Workspace
+                        Santher
                       </span>
                       <span
                         style={{

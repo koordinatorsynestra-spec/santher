@@ -1,5 +1,5 @@
 // ============================================================================
-// SANTER WORKSPACE — HR VAULT DOCUMENT NORMALIZATION & VALIDATION HELPERS
+// SANTHER — HR VAULT DOCUMENT NORMALIZATION & VALIDATION HELPERS
 // Pure TypeScript · Zero React / Supabase runtime imports
 // ============================================================================
 

@@ -775,7 +775,7 @@ export default function PosisiKasEkuitasPage() {
 
   const equityExportFileName = useMemo(
     () =>
-      `Santer_Equity_${sanitizeExportFileSegment(studioId)}_${sanitizeExportFileSegment(activeMonth)}`,
+      `Santher_Equity_${sanitizeExportFileSegment(studioId)}_${sanitizeExportFileSegment(activeMonth)}`,
     [studioId, activeMonth]
   );
 

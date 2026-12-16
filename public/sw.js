@@ -1,4 +1,4 @@
-// Santer Workspace — Minimal Safe Network-Only Service Worker
+// Santher — Minimal Safe Network-Only Service Worker
 // Fulfills installable PWA requirements on Android, iOS & Desktop Chrome/Edge
 // WITHOUT ever caching HTML navigations, Next.js static chunks, API routes, or Supabase data.
 

@@ -1,5 +1,5 @@
 // ============================================================================
-// SANTER WORKSPACE — PER-USER DISCORD-STYLE COLOR THEME ENGINE
+// SANTHER — PER-USER DISCORD-STYLE COLOR THEME ENGINE
 // Pure TypeScript · Zero React/Next/Supabase runtime imports · 60fps CSS vars
 // Supports 2 Default Muted Helios themes, 14 curated Discord-style gradients
 // (7 Light Pastel + 7 Dark), and 1 fully custom user-crafted theme stored per

@@ -42,7 +42,7 @@ const INITIAL_CONTENT: JSONContent = {
       content: [
         {
           type: 'text',
-          text: 'Every cut shipped under Santer Workspace adheres to disciplined visual craft. We prioritize clear silhouette staging, deliberate timing, and optical compositing that respects hand-drawn linework.',
+          text: 'Every cut shipped under Santher adheres to disciplined visual craft. We prioritize clear silhouette staging, deliberate timing, and optical compositing that respects hand-drawn linework.',
         },
       ],
     },

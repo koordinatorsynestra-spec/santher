@@ -130,7 +130,7 @@ export function capEquityRankedBalancesForPdf(
 export function EquityVisualPoster({ data }: { data: EquityVisualExportData }) {
   return (
     <VisualPosterFrame
-      footerLeft={`Santer Workspace · Posisi Kas & Ekuitas · ${data.studioId}`}
+      footerLeft={`Santher · Posisi Kas & Ekuitas · ${data.studioId}`}
       footerRight={`Kurs Referensi ${formatEditorialIdr(data.fxRate)} / USD`}
     >
       <PosterHeaderStrip
@@ -972,7 +972,7 @@ export function EquityVisualPdfDocument({
               color: EDITORIAL_PALETTE.inkMuted,
             }}
           >
-            Santer Workspace · Posisi Kas &amp; Ekuitas Vector Report · {clampText(data.studioId, 24)}
+            Santher · Posisi Kas &amp; Ekuitas Vector Report · {clampText(data.studioId, 24)}
           </Text>
           <Text
             style={{

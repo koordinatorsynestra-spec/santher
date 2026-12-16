@@ -236,7 +236,7 @@ export const EXECUTIVE_REPORT_MODULES: ReadonlyArray<ReportModuleMeta> = [
   {
     id: 'omset_rekap',
     number: '02',
-    label: 'Box-to-Box Santer Workspace & Omzet per Market ($ Only)',
+    label: 'Box-to-Box Santher & Omzet per Market ($ Only)',
     description:
       'Perbandingan omzet tiap studio/project dalam USD ($) saja beserta rincian Omzet per Market (VGen, Fiverr, Etsy, Ko-fi, LTK).',
   },
@@ -259,7 +259,7 @@ export const EXECUTIVE_REPORT_MODULES: ReadonlyArray<ReportModuleMeta> = [
     number: '05',
     label: 'Rekap Inventaris Aset Studio',
     description:
-      'Valuasi aset fisik & inventaris unit Santer Workspace.',
+      'Valuasi aset fisik & inventaris unit Santher.',
   },
 ] as const;
 
@@ -508,7 +508,7 @@ export function buildExecutiveUnitsFromStore(params: {
       shortName: STUDIO_SHORT_NAMES[studioId],
       clusterLabel: STUDIO_CLUSTERS[studioId],
       coordinator,
-      niche: roster?.niche ?? 'Santer Workspace Unit',
+      niche: roster?.niche ?? 'Santher Unit',
       markets: roster?.activeMarkets ?? ['VGen', 'Fiverr'],
       marketBreakdownUsd,
       adminMarketing,
@@ -914,7 +914,7 @@ export function buildGeneralReportExportPackage(params: {
       title: 'Monthly Report',
       periodLabel: params.activeMonth,
       coverData: {
-        brandName: 'Santer Workspace',
+        brandName: 'Santher',
         monthLabel: params.activeMonth,
         title: 'Monthly Report',
         logoUrl: SANTER_BRAND_MARK_PNG_DATA_URI,
@@ -926,7 +926,7 @@ export function buildGeneralReportExportPackage(params: {
       id: 'overview-page',
       layout: 'overview',
       badge: 'OVERVIEW',
-      title: 'Laporan Bulanan Santer Workspace',
+      title: 'Laporan Bulanan Santher',
       subtitle: `Ringkasan performa ${unitSummaryLabel} untuk periode ${params.activeMonth}`,
       periodLabel: params.activeMonth,
       overviewData: {
@@ -974,7 +974,7 @@ export function buildGeneralReportExportPackage(params: {
             variant: 'slate',
             label: 'Total Team Member',
             value: `${totalTeamMembers} Anggota`,
-            subValue: 'Koordinator, Admin Marketing & Talent Produksi aktif di Santer Workspace',
+            subValue: 'Koordinator, Admin Marketing & Talent Produksi aktif di Santher',
             badge: 'Tim Aktif',
           },
         ],
@@ -1008,7 +1008,7 @@ export function buildGeneralReportExportPackage(params: {
     });
   }
 
-  // Page 3 — Box-to-Box Santer Workspace (USD ONLY + Omzet per Market, ZERO Rupiah!)
+  // Page 3 — Box-to-Box Santher (USD ONLY + Omzet per Market, ZERO Rupiah!)
   if (modSet.has('omset_rekap')) {
     const omsetSorted = [...units].sort(
       (a, b) => b.activeMonthUsd - a.activeMonthUsd
@@ -1018,8 +1018,8 @@ export function buildGeneralReportExportPackage(params: {
     slides.push({
       id: 'box-to-box-santer',
       layout: 'box_to_box',
-      badge: 'BOX-TO-BOX SANTER WORKSPACE',
-      title: `Box-to-Box Santer Workspace — ${params.activeMonth}`,
+      badge: 'BOX-TO-BOX SANTHER',
+      title: `Box-to-Box Santher — ${params.activeMonth}`,
       subtitle: `Perbandingan omzet tiap unit (${unitSummaryLabel}) & Omzet per Market dalam USD ($)`,
       periodLabel: params.activeMonth,
       boxToBoxData: {
@@ -1037,7 +1037,7 @@ export function buildGeneralReportExportPackage(params: {
     });
 
     docSections.push({
-      heading: `02. Box-to-Box Santer Workspace & Omzet per Market — ${params.activeMonth} (USD Only)`,
+      heading: `02. Box-to-Box Santher & Omzet per Market — ${params.activeMonth} (USD Only)`,
       tableHeaders: [
         'No',
         'Studio / Project',
@@ -1222,7 +1222,7 @@ export function buildGeneralReportExportPackage(params: {
       id: 'asset-inventory',
       layout: 'standard',
       badge: 'INVENTARIS ASET',
-      title: 'Rekap Inventaris Aset & Peralatan Santer Workspace',
+      title: 'Rekap Inventaris Aset & Peralatan Santher',
       subtitle: `${totalInvItems} Item Tercatat · ${totalInvDocs} Terdokumentasi Foto`,
       periodLabel: params.activeMonth,
       heroCards: [
@@ -1336,7 +1336,7 @@ export function buildGeneralReportExportPackage(params: {
   return {
     slides,
     csvRows,
-    docTitle: `Santer Workspace — Laporan Bulanan (${params.activeMonth})`,
+    docTitle: `Santher — Laporan Bulanan (${params.activeMonth})`,
     docSubtitle: `${unitSummaryLabel} · ${totalTeamMembers} Team Member · Disiapkan oleh ${params.viewerName}`,
     docSections,
   };
@@ -1809,8 +1809,8 @@ export function buildHouseholdExportSlides(params: {
   return [
     {
       id: 'household-ff',
-      badge: 'FINANCIAL RUMAH TANGGA SANTER WORKSPACE',
-      title: 'FF Rumah Tangga Santer Workspace — Pengeluaran vs Kontribusi Unit',
+      badge: 'FINANCIAL RUMAH TANGGA SANTHER',
+      title: 'FF Rumah Tangga Santher — Pengeluaran vs Kontribusi Unit',
       subtitle: `Periode ${params.activeMonth} · Kurs Rp ${params.fxRate.toLocaleString('id-ID')}/USD`,
       periodLabel: params.activeMonth,
       heroCards: [
@@ -1848,7 +1848,7 @@ export function buildHouseholdExportSlides(params: {
           label: 'TOTAL ESTIMASI PENGELUARAN',
           value: formatIDR(params.totalEstimasiPengeluaran),
         },
-        rightTitle: 'Kontribusi Unit Santer Workspace',
+        rightTitle: 'Kontribusi Unit Santher',
         rightBadge: formatIDR(params.totalEstimasiPendapatan),
         rightItems: params.incomes.map((inc) => ({
           label: inc.label,
@@ -2056,7 +2056,7 @@ export function buildFallbackSlidesFromDocSections(params: {
     return [
       {
         id: 'summary-fallback',
-        badge: 'SANTER WORKSPACE • LAPORAN BULANAN',
+        badge: 'SANTHER • LAPORAN BULANAN',
         title: params.docTitle,
         subtitle: params.docSubtitle,
         periodLabel: 'Laporan Bulanan',

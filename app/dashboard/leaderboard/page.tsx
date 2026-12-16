@@ -907,9 +907,9 @@ export default function LeaderboardPage() {
               </div>
             }
             exportConfig={{
-              fileNamePrefix: `Santer_Leaderboard_${periodLabel.replace(/\s+/g, '_')}`,
+              fileNamePrefix: `Santher_Leaderboard_${periodLabel.replace(/\s+/g, '_')}`,
               csvRows: exportCsvRows,
-              docTitle: `Santer Workspace Leaderboard & Revenue Report — ${periodLabel}`,
+              docTitle: `Santher Leaderboard & Revenue Report — ${periodLabel}`,
               docSubtitle: `Standardized Rate: Rp ${fxRate.toLocaleString('id-ID')}/USD · ${standings.length} Studio`,
               docSections: exportDocSections,
               executiveSlides,

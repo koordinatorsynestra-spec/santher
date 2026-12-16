@@ -21,7 +21,7 @@ import {
 } from '@/lib/studio-archive-guard';
 
 const UNAUTHORIZED_MESSAGE =
-  'Email tidak terdaftar atau akses telah dinonaktifkan. Hubungi Super Admin Santer Workspace.';
+  'Email tidak terdaftar atau akses telah dinonaktifkan. Hubungi Super Admin Santher.';
 
 function safeDecodeHeader(value: string | null): string {
   if (!value) return '';

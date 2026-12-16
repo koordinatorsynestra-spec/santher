@@ -49,7 +49,7 @@ function parseSopDocRow(row: {
       : [],
     updatedAt:
       row.updated_at?.slice(0, 10) ?? new Date().toISOString().slice(0, 10),
-    updatedBy: parsed.updatedBy?.trim() || 'Tim Manajemen Santer Workspace',
+    updatedBy: parsed.updatedBy?.trim() || 'Tim Manajemen Santher',
   };
 }
 

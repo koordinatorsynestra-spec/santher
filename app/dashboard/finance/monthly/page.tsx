@@ -1294,7 +1294,7 @@ export default function MonthlyReportPage() {
 
   const monthlyPdfFileName = useMemo(
     () =>
-      `Santer_Monthly_${sanitizeExportFileSegment(studioId)}_${sanitizeExportFileSegment(activeMonth)}`,
+      `Santher_Monthly_${sanitizeExportFileSegment(studioId)}_${sanitizeExportFileSegment(activeMonth)}`,
     [studioId, activeMonth]
   );
 
@@ -1617,7 +1617,7 @@ export default function MonthlyReportPage() {
                   : () => {
                       if (
                         window.confirm(
-                          'Reset seluruh data ke baseline awal Santer Workspace?'
+                          'Reset seluruh data ke baseline awal Santher?'
                         )
                       ) {
                         resetToBaseline();

@@ -1,5 +1,5 @@
 // ============================================================================
-// SANTER WORKSPACE — LTK DAILY-TO-INVOICE BRIDGE & TIER 4 INVOICE-ONLY RBAC
+// SANTHER — LTK DAILY-TO-INVOICE BRIDGE & TIER 4 INVOICE-ONLY RBAC
 // Pure TypeScript · Zero React/Next/Supabase runtime imports · Shared across
 // Daily Sheet, Invoice Generator, Middleware, Layout, Mobile Nav & Vitest.
 // ============================================================================

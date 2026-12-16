@@ -137,8 +137,8 @@ const RUMAH_USAHA_META: Record<
 > = {
   santer: {
     title: 'Financial Rumah Tangga',
-    scopeLabel: 'Santer Workspace',
-    badgeLabel: 'Santer Workspace · Synestra, Imajiro, Clove, Graviora',
+    scopeLabel: 'Santher',
+    badgeLabel: 'Santher · Synestra, Imajiro, Clove, Graviora',
     incomeTitle: 'Estimasi Pendapatan (Kontribusi Unit)',
     journalTitle: 'Jurnal Keuangan Rumah Tangga (Fluktuatif)',
   },
@@ -1025,7 +1025,7 @@ export function RumahTanggaWorkspace({ unit }: { unit: RumahUsahaUnitId }) {
               currency={currency}
               onCurrencyChange={(c) => setCurrency(c as Currency)}
               exportConfig={{
-                fileNamePrefix: `Santer_Household_${activeTab}`,
+                fileNamePrefix: `Santher_Household_${activeTab}`,
                 csvRows: exportCsvRows,
                 docTitle: `Financial Rumah Tangga — ${meta.title}`,
                 docSubtitle: `Workflow 4-Tab Terhubung (FF, Jurnal, Posting, Notes) | Kurs Rp ${fxRate.toLocaleString('id-ID')}/USD`,

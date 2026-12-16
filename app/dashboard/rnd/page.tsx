@@ -815,7 +815,7 @@ export default function RenstraPage() {
             exportConfig={
               singleStudioSlide && activeUnit
                 ? {
-                    fileNamePrefix: `Santer_Renstra_${selectedStudio.replace(/\s+/g, '_')}_${activeMonth.replace(/\s+/g, '_')}`,
+                    fileNamePrefix: `Santher_Renstra_${selectedStudio.replace(/\s+/g, '_')}_${activeMonth.replace(/\s+/g, '_')}`,
                     docTitle: `${activeUnit.name} — Laporan & Renstra (${activeMonth})`,
                     docSubtitle: `${activeUnit.niche} · PIC: ${activeUnit.coordinator}`,
                     executiveSlides: [singleStudioSlide],

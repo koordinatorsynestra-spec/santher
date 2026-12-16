@@ -485,7 +485,7 @@ function SlideFooter({
       }}
     >
       <Text style={{ fontSize: 7.5, ...fh.bReg, color: P.inkMicro }}>
-        Santer Workspace · Studio Weekly Report · {studioName} · Koordinator: {coordinator}
+        Santher · Studio Weekly Report · {studioName} · Koordinator: {coordinator}
       </Text>
       <Text style={{ fontSize: 7.5, ...fh.nReg, color: P.inkMicro }}>
         Kurs Referensi {formatEditorialIdr(fxRate)} / USD
@@ -818,7 +818,7 @@ function EditorialCoverOrClosingSlide({
               textTransform: 'uppercase',
             }}
           >
-            SANTER WORKSPACE · {data.studioName.toUpperCase()}
+            SANTHER · {data.studioName.toUpperCase()}
           </Text>
         </View>
 
@@ -834,7 +834,7 @@ function EditorialCoverOrClosingSlide({
               marginBottom: 14,
             }}
           >
-            {mode === 'cover' ? 'STUDIO WEEKLY REPORT' : 'SANTER WORKSPACE'}
+            {mode === 'cover' ? 'STUDIO WEEKLY REPORT' : 'SANTHER'}
           </Text>
           <Text
             style={{
@@ -2689,7 +2689,7 @@ export function StudioWeeklyReportPdfDocument(
   return (
     <Document
       title={`Weekly Report — ${data.studioName} — ${data.periodSubtitle}`}
-      author="Santer Workspace"
+      author="Santher"
       subject={`Studio Weekly Report ${data.studioName} (${data.periodSubtitle})`}
     >
       {/* =================================================================== */}
