@@ -173,7 +173,7 @@ export default function HomePage() {
                 isDark ? 'text-zinc-100' : 'text-zinc-950'
               }`}
             >
-              SANTER
+              SANTHER
             </span>
           </div>
 
@@ -198,7 +198,7 @@ export default function HomePage() {
                 isDark ? 'text-white' : 'text-zinc-950'
               }`}
             >
-              SANTER
+              SANTHER
             </h1>
 
             {/* Crisp Secondary Architectural Subtitle */}
@@ -260,7 +260,7 @@ export default function HomePage() {
           <div
             className={isDark ? 'text-zinc-500' : 'text-zinc-600'}
           >
-            © 2026 SANTER
+            © 2026 SANTHER
           </div>
         </footer>
       </div>

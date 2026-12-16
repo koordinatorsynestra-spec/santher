@@ -157,7 +157,7 @@ const CLUSTER_PRESETS: ReadonlyArray<{
 }> = [
   {
     key: 'santer',
-    baseName: 'Semua Unit Santer',
+    baseName: 'Semua Unit Santher',
     slugs: STUDIO_CLUSTER_MEMBERS.santer,
   },
 ];

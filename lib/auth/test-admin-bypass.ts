@@ -34,7 +34,7 @@ export const TEST_ADMIN_USER_PROFILE: TestAdminUserProfile = {
   id: '00000000-0000-4000-8000-000000000001',
   auth_user_id: '00000000-0000-4000-8000-000000000001',
   email: TEST_ADMIN_EMAIL,
-  full_name: 'Santer Test Admin',
+  full_name: 'Santher Test Admin',
   role_label: 'Super Admin',
   division: 'Manajemen',
   tier: 1,

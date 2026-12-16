@@ -999,7 +999,7 @@ export function DynamicIslandToolbar(directProps: DynamicIslandToolbarProps) {
       ref={sheetRef}
       role="dialog"
       aria-modal={isMobileVariant ? 'true' : undefined}
-      aria-label="Santer Control Hub"
+      aria-label="Santher Control Hub"
       className={
         isMobileVariant
           ? 'sw-popover fixed inset-x-2.5 bottom-[74px] z-[70] max-h-[72vh] overflow-y-auto rounded-2xl border p-3.5 text-zinc-900 dark:text-[#F3EEF2] shadow-2xl space-y-3.5 md:hidden'
@@ -1011,7 +1011,7 @@ export function DynamicIslandToolbar(directProps: DynamicIslandToolbarProps) {
             <div className="flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-[#7E5A79] dark:bg-[#8E6889]" />
               <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
-                Santer Control Hub
+                Santher Control Hub
               </span>
             </div>
             <button

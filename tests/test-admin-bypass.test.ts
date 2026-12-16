@@ -119,7 +119,7 @@ describe('test@admin (55775577) Signed Bypass Session', () => {
     expect(json.user).toMatchObject({
       id: '00000000-0000-4000-8000-000000000001',
       email: 'test@admin',
-      full_name: 'Santer Test Admin',
+      full_name: 'Santher Test Admin',
       role_label: 'Super Admin',
       tier: 1,
       studio_ids: ['synestra', 'imajiro', 'clove', 'graviora'],
