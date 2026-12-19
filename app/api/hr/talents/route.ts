@@ -146,7 +146,10 @@ function canCallerWriteStudio(
 
 function isMissingTableError(err: { message?: string; code?: string } | null): boolean {
   if (!err) return false;
+  // Missing column (42703 / PGRST204) is not a missing table.
+  if (err.code === '42703' || err.code === 'PGRST204') return false;
   const msg = (err.message ?? '').toLowerCase();
+  if (msg.includes('column')) return false;
   return (
     err.code === '42P01' ||
     msg.includes('studio_talents') &&

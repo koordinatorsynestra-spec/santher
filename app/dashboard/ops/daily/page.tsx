@@ -2802,7 +2802,7 @@ export default function DailySheetAdminPage() {
   const [flAccountId, setFlAccountId] = useState('');
   const [flName, setFlName] = useState('');
   const [flCat, setFlCat] = useState<FreelanceCategory>('Luar (Personal)');
-  const [flWa, setFlWa] = useState('https://wa.me/628');
+  const [flWa, setFlWa] = useState('');
   const [flProducts, setFlProducts] = useState('');
   const [flFocus, setFlFocus] = useState<string[]>([]);
   const [flRating, setFlRating] = useState<1 | 2 | 3 | 4 | 5>(5);
@@ -2879,7 +2879,7 @@ export default function DailySheetAdminPage() {
     setFlAccountId(fallbackAccountId);
     setFlName('');
     setFlCat('Luar (Personal)');
-    setFlWa('https://wa.me/628');
+    setFlWa('');
     setFlProducts('');
     setFlFocus([]);
     setFlRating(5);
@@ -8035,7 +8035,7 @@ export default function DailySheetAdminPage() {
                         type="text"
                         value={flWa}
                         onChange={(e) => setFlWa(e.target.value)}
-                        placeholder="https://wa.me/628..."
+                        placeholder="0896xxxx atau https://wa.me/62896xxxx"
                         className="w-full rounded-xl border border-zinc-200/80 dark:border-white/10 bg-white dark:bg-[#1E1B24] px-3 py-1.5 text-xs focus:outline-none"
                       />
                     </div>
