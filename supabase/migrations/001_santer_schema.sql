@@ -305,9 +305,14 @@ CREATE TABLE IF NOT EXISTS public.studio_talents (
   is_active BOOLEAN NOT NULL DEFAULT TRUE,
   avatar_url TEXT,
   hr_meta JSONB NOT NULL DEFAULT '{}'::JSONB,
+  created_by UUID REFERENCES public.users(id) ON DELETE SET NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Existing databases created before created_by was added
+ALTER TABLE public.studio_talents
+  ADD COLUMN IF NOT EXISTS created_by UUID REFERENCES public.users(id) ON DELETE SET NULL;
 
 CREATE TABLE IF NOT EXISTS public.studio_freelancers (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
