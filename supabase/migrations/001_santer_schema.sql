@@ -320,9 +320,14 @@ CREATE TABLE IF NOT EXISTS public.studio_freelancers (
   focus_tags TEXT[] NOT NULL DEFAULT '{}'::TEXT[],
   rating SMALLINT NOT NULL DEFAULT 5,
   notes TEXT NOT NULL DEFAULT '',
+  created_by UUID REFERENCES public.users(id) ON DELETE SET NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Existing databases created before created_by was added
+ALTER TABLE public.studio_freelancers
+  ADD COLUMN IF NOT EXISTS created_by UUID REFERENCES public.users(id) ON DELETE SET NULL;
 
 CREATE TABLE IF NOT EXISTS public.studio_payroll_databases (
   studio_id TEXT PRIMARY KEY REFERENCES public.studios(id) ON DELETE CASCADE,

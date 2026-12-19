@@ -108,8 +108,9 @@ function isMissingRelationError(
 ): boolean {
   if (!error) return false;
   const code = String(error.code ?? '').trim();
-  if (code === '42703') return false;
+  if (code === '42703' || code === 'PGRST204') return false;
   const msg = String(error.message ?? '').toLowerCase();
+  if (msg.includes('column')) return false;
   return (
     code === '42P01' ||
     code === 'PGRST205' ||

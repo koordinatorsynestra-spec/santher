@@ -83,6 +83,40 @@ export interface FreelancerWriteInput {
   created_by?: string | null;
 }
 
+/**
+ * Normalizes a freelancer WhatsApp input into `https://wa.me/62XXXXXXXXX`.
+ * Accepts raw phone numbers (`0896...`, `896...`, `+62 896-...`) as well as
+ * `wa.me/...` / `api.whatsapp.com/send?phone=...` links written in local format.
+ * - A leading `0` becomes `62` (wa.me requires the country code).
+ * - Placeholder-only input such as the form default `https://wa.me/628`
+ *   (too few digits to be a real number) is stored as `''` instead of a broken link.
+ * - Any other non-WhatsApp URL is kept as typed.
+ */
+export function normalizeWhatsappUrl(raw: string | null | undefined): string {
+  const value = String(raw ?? '').trim();
+  if (!value) return '';
+
+  const isUrl = /^https?:\/\//i.test(value) || /^(wa\.me|api\.whatsapp\.com)\//i.test(value);
+  let numberPart = value;
+  if (isUrl) {
+    const waMatch = value.match(/wa\.me\/([^?#]*)/i);
+    const apiMatch = value.match(/[?&]phone=([^&#]*)/i);
+    if (waMatch) numberPart = waMatch[1];
+    else if (apiMatch) numberPart = apiMatch[1];
+    else return value; // not a WhatsApp link — leave untouched
+  }
+
+  let digits = numberPart.replace(/[^0-9]/g, '');
+  if (!digits) return '';
+  if (digits.startsWith('0')) digits = `62${digits.slice(1)}`;
+  else if (digits.startsWith('8')) digits = `62${digits}`;
+
+  // Indonesian mobile numbers are at least 10 digits incl. country code; anything
+  // shorter is an unfilled placeholder (e.g. "628").
+  if (digits.length < 10) return '';
+  return `https://wa.me/${digits}`;
+}
+
 export interface FreelancerInsertPayload {
   studio_id: string;
   account_id: string;
@@ -125,7 +159,7 @@ export function validateAndBuildFreelancerInsertPayload(
 
   const category: 'Dalam (Studio)' | 'Luar (Personal)' =
     input.category === 'Dalam (Studio)' ? 'Dalam (Studio)' : 'Luar (Personal)';
-  const whatsappUrl = (input.whatsapp_url ?? '').trim();
+  const whatsappUrl = normalizeWhatsappUrl(input.whatsapp_url);
   const products = Array.isArray(input.products)
     ? input.products.map((p) => String(p ?? '').trim()).filter(Boolean)
     : [];

@@ -11,6 +11,7 @@ import {
   getStudioDbCandidates,
   normalizeFocusTagList,
   normalizeFreelanceStudioSlug,
+  normalizeWhatsappUrl,
   VALID_FREELANCE_STUDIO_SLUGS,
   validateAndBuildFreelancerInsertPayload,
 } from '@/lib/freelance-utils';
@@ -154,13 +155,18 @@ function isMissingSchemaError(
   keyword: string
 ): boolean {
   if (!err) return false;
+  // A missing COLUMN (42703 / PGRST204) is not a missing table: let
+  // formatPersistenceDbError report it with the real column name instead of
+  // telling the user to re-run the whole schema migration.
+  if (err.code === '42703' || err.code === 'PGRST204') return false;
   const msg = (err.message ?? '').toLowerCase();
+  if (msg.includes('column')) return false;
   return (
     err.code === '42P01' ||
-    err.code === '42703' ||
+    err.code === 'PGRST205' ||
     (msg.includes(keyword.toLowerCase()) &&
       (msg.includes('does not exist') ||
-        msg.includes('could not find') ||
+        msg.includes('could not find the table') ||
         msg.includes('schema cache')))
   );
 }
@@ -698,7 +704,7 @@ export async function PATCH(request: NextRequest) {
     }
 
     if (body.whatsapp_url !== undefined) {
-      patch.whatsapp_url = body.whatsapp_url.trim();
+      patch.whatsapp_url = normalizeWhatsappUrl(body.whatsapp_url);
     }
 
     if (body.products !== undefined) {
