@@ -384,6 +384,34 @@ CREATE INDEX IF NOT EXISTS idx_studio_talents_studio ON public.studio_talents (s
 CREATE INDEX IF NOT EXISTS idx_studio_freelancers_studio_acc ON public.studio_freelancers (studio_id, account_id);
 CREATE INDEX IF NOT EXISTS idx_audit_logs_created_at ON public.audit_logs (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_audit_logs_period_table ON public.audit_logs (period_key, table_name);
+-- Index foreign key (maintenance_add_fk_indexes, 21 Des 2026)
+CREATE INDEX IF NOT EXISTS idx_monthly_periods_locked_by ON public.monthly_periods (locked_by);
+CREATE INDEX IF NOT EXISTS idx_monthly_snapshots_period_key ON public.monthly_snapshots (period_key);
+CREATE INDEX IF NOT EXISTS idx_monthly_snapshots_studio_id ON public.monthly_snapshots (studio_id);
+CREATE INDEX IF NOT EXISTS idx_weekly_reports_studio_id ON public.weekly_reports (studio_id);
+CREATE INDEX IF NOT EXISTS idx_weekly_reports_account_id ON public.weekly_reports (account_id);
+CREATE INDEX IF NOT EXISTS idx_inbox_entries_studio_id ON public.inbox_entries (studio_id);
+CREATE INDEX IF NOT EXISTS idx_inbox_entries_account_id ON public.inbox_entries (account_id);
+CREATE INDEX IF NOT EXISTS idx_order_entries_studio_id ON public.order_entries (studio_id);
+CREATE INDEX IF NOT EXISTS idx_order_entries_account_id ON public.order_entries (account_id);
+CREATE INDEX IF NOT EXISTS idx_outsource_projects_studio_id ON public.outsource_projects (studio_id);
+CREATE INDEX IF NOT EXISTS idx_outsource_projects_order_id ON public.outsource_projects (order_id);
+CREATE INDEX IF NOT EXISTS idx_outsource_projects_created_by ON public.outsource_projects (created_by);
+CREATE INDEX IF NOT EXISTS idx_ff_items_studio_id ON public.ff_items (studio_id);
+CREATE INDEX IF NOT EXISTS idx_equity_records_studio_id ON public.equity_records (studio_id);
+CREATE INDEX IF NOT EXISTS idx_household_journals_created_by ON public.household_journals (created_by);
+CREATE INDEX IF NOT EXISTS idx_manifests_studio_id ON public.manifests (studio_id);
+CREATE INDEX IF NOT EXISTS idx_manifests_submitted_by ON public.manifests (submitted_by);
+CREATE INDEX IF NOT EXISTS idx_renstra_items_studio_id ON public.renstra_items (studio_id);
+CREATE INDEX IF NOT EXISTS idx_sop_docs_studio_id ON public.sop_docs (studio_id);
+CREATE INDEX IF NOT EXISTS idx_payslips_studio_id ON public.payslips (studio_id);
+CREATE INDEX IF NOT EXISTS idx_management_hub_items_created_by ON public.management_hub_items (created_by);
+CREATE INDEX IF NOT EXISTS idx_studio_freelancers_account_id ON public.studio_freelancers (account_id);
+CREATE INDEX IF NOT EXISTS idx_studio_freelancers_created_by ON public.studio_freelancers (created_by);
+CREATE INDEX IF NOT EXISTS idx_studio_payroll_databases_updated_by ON public.studio_payroll_databases (updated_by);
+CREATE INDEX IF NOT EXISTS idx_app_settings_updated_by ON public.app_settings (updated_by);
+CREATE INDEX IF NOT EXISTS idx_audit_logs_user_id ON public.audit_logs (user_id);
+CREATE INDEX IF NOT EXISTS idx_studio_talents_created_by ON public.studio_talents (created_by);
 
 -- ----------------------------------------------------------------------------
 -- 4. SECURITY DEFINER RBAC & ALIAS HELPERS
