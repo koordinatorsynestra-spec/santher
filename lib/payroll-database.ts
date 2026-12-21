@@ -452,6 +452,26 @@ function isKoordinatorRoleLabel(roleLabel: string | null | undefined): boolean {
   );
 }
 
+/**
+ * Cleans the Administrasi Studio Koordinator name. Returns '' when blank, a
+ * placeholder, or Graviora's legacy `'Bahar Sukoco'` (official: Fendi Ardha via HR).
+ */
+export function resolveAdminStudioCoordinatorName(
+  studioKey: string,
+  rawName: string | null | undefined
+): string {
+  const clean = (rawName ?? '').replace(/\s+/g, ' ').trim();
+  if (!clean || clean === '-') return '';
+  const low = clean.toLowerCase();
+  if (
+    normalizePayrollStudioKey(studioKey) === 'graviora' &&
+    (low === 'bahar' || low === 'bahar sukoco')
+  ) {
+    return '';
+  }
+  return clean;
+}
+
 function isCustomDataSignature(url: string | null | undefined): boolean {
   return typeof url === 'string' && url.trim().startsWith('data:');
 }
@@ -465,12 +485,16 @@ function isCustomDataSignature(url: string | null | undefined): boolean {
  *   2) Updates role/email and Koordinator designation to match live HR.
  *   3) Appends missing active HR studio staff (Tier 3–4 or Koordinator) & talents with Rp 0 starter rows.
  *   4) Keeps all `Pendamping` rows intact (never deletes Pendamping).
+ * - `studioCoordinatorName` (Administrasi Studio & Project, `public.studios.coordinator_name`)
+ *   always wins as Koordinator Studio when non-empty, matching Executive Overview / Renstra.
+ *   Graviora's legacy `'Bahar Sukoco'` value is ignored (official Koordinator: Fendi Ardha).
  */
 export function reconcilePayrollDatabaseWithHr(
   db: StudioPayrollDatabase,
   hrStudioUsers: readonly HrPayrollUserInput[] = [],
   hrStudioTalents: readonly HrPayrollTalentInput[] = [],
-  hrFinanceUsers: readonly HrPayrollUserInput[] = []
+  hrFinanceUsers: readonly HrPayrollUserInput[] = [],
+  studioCoordinatorName: string | null = null
 ): StudioPayrollDatabase {
   const cloned = deepCloneDatabase(db);
   const studioKey = normalizePayrollStudioKey(cloned.studioId);
@@ -504,8 +528,20 @@ export function reconcilePayrollDatabaseWithHr(
     return !existingRow || !isPendampingStatus(existingRow.status);
   });
 
-  const hrKoordinatorUser =
-    nonPendampingExplicitKoordinators[0] ??
+  // 0. Administrasi Studio & Project (public.studios.coordinator_name) — Priority #1
+  const adminKoordinatorName = resolveAdminStudioCoordinatorName(
+    studioKey,
+    studioCoordinatorName
+  );
+  const adminKoordinatorUser = adminKoordinatorName
+    ? activeStudioUsers.find((u) =>
+        personsMatchHr(u.full_name, u.email, adminKoordinatorName, '')
+      ) ?? null
+    : null;
+
+  const hrKoordinatorUser = adminKoordinatorName
+    ? adminKoordinatorUser
+    : nonPendampingExplicitKoordinators[0] ??
     explicitKoordinators[0] ??
     activeStudioUsers.find((u) => {
       const tier = Number(u.tier ?? 4);
@@ -523,6 +559,7 @@ export function reconcilePayrollDatabaseWithHr(
   const prevKoordinatorName = cloned.koordinatorName;
   const nextKoordinatorName =
     hrKoordinatorUser?.full_name.trim() ||
+    adminKoordinatorName ||
     cloned.koordinatorName.trim() ||
     hrDefaults?.koordinatorName ||
     '';

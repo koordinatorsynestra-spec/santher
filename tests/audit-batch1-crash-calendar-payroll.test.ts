@@ -259,6 +259,16 @@ const mocks = vi.hoisted(() => {
         };
       }
 
+      if (table === 'studios') {
+        // Administrasi Studio Koordinator (legacy Graviora value must be ignored by payroll)
+        return {
+          select: async (_cols: string) => ({
+            data: [{ id: 'graviora', coordinator_name: 'Bahar Sukoco' }],
+            error: null,
+          }),
+        };
+      }
+
       throw new Error(`Unexpected mocked table: ${table}`);
     },
   });
