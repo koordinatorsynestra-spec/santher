@@ -400,6 +400,34 @@ export interface HrContactFields {
   bankAccount: string;
   bankHolder: string;
   address: string;
+  gender: string;
+  joinDate: string;
+  birthDate: string;
+  status: string;
+}
+
+const HR_SYNCABLE_STATUSES = ['Karyawan', 'Magang Kerja', 'Magang Sekolah'] as const;
+
+function normalizeHrGender(raw: string): string {
+  const low = raw.trim().toLowerCase();
+  if (!low) return '';
+  if (low === 'l' || low.startsWith('laki') || low === 'pria' || low === 'male') return 'L';
+  if (low === 'p' || low.startsWith('perempuan') || low === 'wanita' || low === 'female') return 'P';
+  return '';
+}
+
+function normalizeHrDate(raw: string, opts: { rejectFuture?: boolean } = {}): string {
+  const clean = raw.trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(clean)) return '';
+  const t = Date.parse(`${clean}T00:00:00Z`);
+  if (!Number.isFinite(t)) return '';
+  if (opts.rejectFuture && t > Date.now()) return '';
+  return clean;
+}
+
+function normalizeHrStatus(raw: string): string {
+  const clean = raw.trim().toLowerCase();
+  return HR_SYNCABLE_STATUSES.find((s) => s.toLowerCase() === clean) ?? '';
 }
 
 function firstNonEmptyMetaString(
@@ -427,16 +455,35 @@ export function extractHrContactFields(
     bankAccount: firstNonEmptyMetaString(meta, ['bank_account', 'bankAccountNumber']),
     bankHolder: firstNonEmptyMetaString(meta, ['bank_holder']),
     address: firstNonEmptyMetaString(meta, ['address']),
+    gender: normalizeHrGender(firstNonEmptyMetaString(meta, ['gender'])),
+    joinDate: normalizeHrDate(firstNonEmptyMetaString(meta, ['join_date', 'joinDate'])),
+    birthDate: normalizeHrDate(firstNonEmptyMetaString(meta, ['birth_date', 'birthDate']), {
+      rejectFuture: true,
+    }),
+    status: normalizeHrStatus(firstNonEmptyMetaString(meta, ['employment_status'])),
   };
 }
 
 /**
- * HR (Data Diri) is the source of truth for WhatsApp, rekening & alamat.
- * Non-empty HR values replace payroll values; an empty HR value never clears
- * payroll. Bank holder differing only by letter case is kept as-is.
+ * HR (Data Diri) is the source of truth for the personal columns that exist in
+ * both HR and Database Gaji: WhatsApp, rekening, atas nama, alamat, L/P,
+ * tanggal masuk, tanggal lahir and status kepegawaian.
+ * - Non-empty HR values replace payroll values; empty HR values never clear payroll.
+ * - Bank holder differing only by letter case is kept as-is.
+ * - Future birth dates in HR are ignored (input error).
+ * - `Pendamping` status is studio-specific and never overwritten by HR.
  */
 export function applyHrContactFields<
-  T extends { phone: string; bankAccount: string; bankHolder: string; address: string },
+  T extends {
+    phone: string;
+    bankAccount: string;
+    bankHolder: string;
+    address: string;
+    gender: string;
+    joinDate: string;
+    birthDate: string;
+    status: string;
+  },
 >(member: T, meta: Record<string, unknown> | null | undefined): T {
   const hr = extractHrContactFields(meta);
   const holderSame =
@@ -447,6 +494,11 @@ export function applyHrContactFields<
     bankAccount: hr.bankAccount || member.bankAccount,
     bankHolder: hr.bankHolder && !holderSame ? hr.bankHolder : member.bankHolder,
     address: hr.address || member.address,
+    gender: hr.gender || member.gender,
+    joinDate: hr.joinDate || member.joinDate,
+    birthDate: hr.birthDate || member.birthDate,
+    status:
+      hr.status && !isPendampingStatus(member.status) ? hr.status : member.status,
   };
 }
 
@@ -1976,13 +2028,14 @@ export function canAccessPayrollDatabase(
 
 export interface HrContactMergeResult {
   members: PayrollMemberRow[];
-  /** Number of personnel rows whose WA / rekening / atas nama / alamat changed. */
+  /** Number of personnel rows whose HR-backed personal columns changed. */
   changedCount: number;
 }
 
 /**
- * "Singkronkan" (tab Identitas, Kontak & Rekening): copies ONLY phone,
- * bankAccount, bankHolder & address from a freshly HR-reconciled database into
+ * "Singkronkan" (tab Identitas, Kontak & Rekening): copies ONLY the HR-backed
+ * personal columns (phone, bankAccount, bankHolder, address, gender, joinDate,
+ * birthDate, status — never Pendamping) from a freshly HR-reconciled database into
  * the current (possibly unsaved) member list. Every other field — salaries,
  * allowances, status, signatures, unsaved edits — is left untouched. Empty
  * fresh values never clear the current value.
@@ -2003,12 +2056,23 @@ export function mergeHrContactIntoMembers(
       bankAccount: src.bankAccount?.trim() ? src.bankAccount : m.bankAccount,
       bankHolder: src.bankHolder?.trim() ? src.bankHolder : m.bankHolder,
       address: src.address?.trim() ? src.address : m.address,
+      gender: src.gender?.trim() ? src.gender : m.gender,
+      joinDate: src.joinDate?.trim() ? src.joinDate : m.joinDate,
+      birthDate: src.birthDate?.trim() ? src.birthDate : m.birthDate,
+      status:
+        src.status?.trim() && !isPendampingStatus(m.status) && !isPendampingStatus(src.status)
+          ? src.status
+          : m.status,
     };
     if (
       next.phone !== m.phone ||
       next.bankAccount !== m.bankAccount ||
       next.bankHolder !== m.bankHolder ||
-      next.address !== m.address
+      next.address !== m.address ||
+      next.gender !== m.gender ||
+      next.joinDate !== m.joinDate ||
+      next.birthDate !== m.birthDate ||
+      next.status !== m.status
     ) {
       changedCount += 1;
     }

@@ -37,13 +37,17 @@ describe('HR Data Diri -> Database Gaji (WA, rekening, alamat)', () => {
         bank_holder: ' Tri ',
         address: 'Muntilan',
       })
-    ).toEqual({ phone: '0812', bankAccount: 'BCA 123', bankHolder: 'Tri', address: 'Muntilan' });
+    ).toMatchObject({ phone: '0812', bankAccount: 'BCA 123', bankHolder: 'Tri', address: 'Muntilan' });
     expect(extractHrContactFields({ whatsapp: '62812', phone: '0812' }).phone).toBe('62812');
     expect(extractHrContactFields(null)).toEqual({
       phone: '',
       bankAccount: '',
       bankHolder: '',
       address: '',
+      gender: '',
+      joinDate: '',
+      birthDate: '',
+      status: '',
     });
   });
 
@@ -151,5 +155,67 @@ describe('tombol Singkronkan: mergeHrContactIntoMembers', () => {
     const res = mergeHrContactIntoMembers(current, fresh);
     expect(res.changedCount).toBe(0);
     expect(res.members[1]).toBe(current[1]);
+  });
+});
+
+describe('sinkron kolom HR tambahan: L/P, tanggal masuk, tanggal lahir, status', () => {
+  it('normalizes and applies gender, dates and status from HR', () => {
+    const out = applyHrContactFields(
+      baseMember({ gender: '', joinDate: '', birthDate: '', status: 'Karyawan' }),
+      {
+        gender: 'Perempuan',
+        join_date: '2025-07-01',
+        birth_date: '2000-04-30',
+        employment_status: 'magang kerja',
+      }
+    );
+    expect(out).toMatchObject({
+      gender: 'P',
+      joinDate: '2025-07-01',
+      birthDate: '2000-04-30',
+      status: 'Magang Kerja',
+    });
+    expect(applyHrContactFields(baseMember({ gender: '' }), { gender: 'L' }).gender).toBe('L');
+  });
+
+  it('ignores future birth dates, invalid dates and unknown status/gender', () => {
+    const out = applyHrContactFields(
+      baseMember({ gender: 'L', joinDate: '2024-01-01', birthDate: '1999-01-01', status: 'Karyawan' }),
+      { gender: 'x', joinDate: '01/02/2024', birth_date: '2999-01-25', employment_status: 'Freelance' }
+    );
+    expect(out).toMatchObject({
+      gender: 'L',
+      joinDate: '2024-01-01',
+      birthDate: '1999-01-01',
+      status: 'Karyawan',
+    });
+  });
+
+  it('never overwrites a Pendamping row status with the HR status', () => {
+    const out = applyHrContactFields(baseMember({ status: 'Pendamping' }), {
+      employment_status: 'Karyawan',
+      gender: 'P',
+    });
+    expect(out.status).toBe('Pendamping');
+    expect(out.gender).toBe('P');
+    const merged = mergeHrContactIntoMembers(
+      [baseMember({ id: 'm-1', status: 'Pendamping' })],
+      [baseMember({ id: 'm-1', status: 'Karyawan' })]
+    );
+    expect(merged.members[0].status).toBe('Pendamping');
+  });
+
+  it('Singkronkan merge also copies gender, dates and status', () => {
+    const { members, changedCount } = mergeHrContactIntoMembers(
+      [baseMember({ id: 'm-1', gender: '', joinDate: '', birthDate: '', status: 'Karyawan' })],
+      [baseMember({ id: 'm-1', gender: 'P', joinDate: '2025-07-01', birthDate: '2000-04-30', status: 'Magang Sekolah' })]
+    );
+    expect(changedCount).toBe(1);
+    expect(members[0]).toMatchObject({
+      gender: 'P',
+      joinDate: '2025-07-01',
+      birthDate: '2000-04-30',
+      status: 'Magang Sekolah',
+    });
   });
 });

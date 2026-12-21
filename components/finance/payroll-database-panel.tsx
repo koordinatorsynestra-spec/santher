@@ -314,7 +314,7 @@ export function PayrollDatabasePanel({
       if (changedCount === 0) {
         setBanner({
           tone: 'success',
-          text: `Kontak & rekening ${activeStudioId} sudah sama dengan Data Diri HR.`,
+          text: `Data personel ${activeStudioId} sudah sama dengan Data Diri HR.`,
         });
         return;
       }
@@ -331,12 +331,12 @@ export function PayrollDatabasePanel({
       setDb(nextDb);
       await persistDatabase(
         nextDb,
-        `${changedCount} personel disinkronkan dari Data Diri HR (WA, rekening, alamat) dan disimpan.`
+        `${changedCount} personel disinkronkan dari Data Diri HR (WA, rekening, alamat, L/P, tanggal masuk/lahir, status) dan disimpan.`
       );
     } catch {
       setBanner({
         tone: 'error',
-        text: 'Terjadi kesalahan jaringan saat menyinkronkan kontak & rekening.',
+        text: 'Terjadi kesalahan jaringan saat menyinkronkan data dari HR.',
       });
     } finally {
       setIsSyncingContact(false);
@@ -842,7 +842,7 @@ export function PayrollDatabasePanel({
                 type="button"
                 onClick={() => void handleSyncContactFromHr()}
                 disabled={isSyncingContact || isSyncing || saving}
-                title="Ambil ulang No WA, No Rekening, Atas Nama & Alamat dari Data Diri HR"
+                title="Ambil ulang dari Data Diri HR: No WA, No Rekening, Atas Nama, Alamat, L/P, Tgl Masuk, Tgl Lahir & Status (kecuali Pendamping)"
                 className="rounded-full border border-[#845E7D]/35 bg-[#845E7D]/10 hover:bg-[#845E7D] hover:text-white px-3 py-1 text-[11px] font-semibold text-[#7E5A79] dark:text-[#DFC5DA] transition-colors disabled:opacity-50"
               >
                 {isSyncingContact ? 'Menyinkronkan...' : '⇄ Singkronkan'}
