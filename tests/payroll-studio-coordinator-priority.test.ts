@@ -111,3 +111,48 @@ describe('payroll Koordinator follows Administrasi Studio (studios.coordinator_n
     );
   });
 });
+
+describe('payroll Koordinator signature falls back to the Koordinator member signature', () => {
+  it('fills koordinatorSignatureUrl from Aqila member row when empty', () => {
+    const db = synestraDbWithFauziAsKoordinator();
+    db.members[0].signatureUrl = 'data:image/png;base64,AQILA';
+    db.members[1].signatureUrl = 'data:image/png;base64,FAUZI';
+    const out = reconcilePayrollDatabaseWithHr(
+      db,
+      synestraHrUsers,
+      [],
+      [],
+      'Aqila Nofal Aflakhi'
+    );
+    expect(out.koordinatorSignatureUrl).toBe('data:image/png;base64,AQILA');
+  });
+
+  it('keeps an existing Koordinator signature for the same Koordinator', () => {
+    const db = synestraDbWithFauziAsKoordinator();
+    db.koordinatorName = 'Aqila Nofal Aflakhi';
+    db.koordinatorSignatureUrl = 'data:image/png;base64,CUSTOM';
+    db.members[0].signatureUrl = 'data:image/png;base64,AQILA';
+    const out = reconcilePayrollDatabaseWithHr(
+      db,
+      synestraHrUsers,
+      [],
+      [],
+      'Aqila Nofal Aflakhi'
+    );
+    expect(out.koordinatorSignatureUrl).toBe('data:image/png;base64,CUSTOM');
+  });
+
+  it('never uses another person signature as Koordinator signature', () => {
+    const db = synestraDbWithFauziAsKoordinator();
+    db.members[0].signatureUrl = '';
+    db.members[1].signatureUrl = 'data:image/png;base64,FAUZI';
+    const out = reconcilePayrollDatabaseWithHr(
+      db,
+      synestraHrUsers,
+      [],
+      [],
+      'Aqila Nofal Aflakhi'
+    );
+    expect(out.koordinatorSignatureUrl).not.toBe('data:image/png;base64,FAUZI');
+  });
+});

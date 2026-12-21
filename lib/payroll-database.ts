@@ -780,7 +780,16 @@ export function reconcilePayrollDatabaseWithHr(
     ...cloned,
     studioCity: cloned.studioCity || hrDefaults?.studioCity || 'Magelang',
     koordinatorName: nextKoordinatorName,
-    koordinatorSignatureUrl: nextKoordinatorSigUrl,
+    koordinatorSignatureUrl:
+      nextKoordinatorSigUrl ||
+      // Fallback: reuse the Koordinator's own saved member signature (e.g. after a Koordinator change)
+      reconciledMembers.find(
+        (m) =>
+          Boolean(nextKoordinatorName) &&
+          personsMatchHr(m.name, m.email, nextKoordinatorName, hrKoordinatorUser?.email) &&
+          Boolean(m.signatureUrl)
+      )?.signatureUrl ||
+      null,
     financePicName: nextFinancePicName,
     financePicSignatureUrl: nextFinancePicSigUrl,
     members: reconciledMembers,
