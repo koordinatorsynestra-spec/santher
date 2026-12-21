@@ -194,46 +194,6 @@ export function PayrollDatabasePanel({
     []
   );
 
-  const handleSyncFromHr = useCallback(async () => {
-    const seq = ++fetchSeqRef.current;
-    setIsSyncing(true);
-    setBanner(null);
-    invalidateClientFetchCache('/api/payroll-database');
-    try {
-      const json = await fetchJsonCached<PayrollApiResponse>(apiUrl, {
-        force: true,
-      });
-      if (seq !== fetchSeqRef.current) return;
-      if (json?.ok && json.database) {
-        dirtyRef.current = false;
-        setDb(json.database);
-        setSourceLabel(json.source === 'database' ? 'database' : 'seed');
-        setUpdatedAt(json.updatedAt ?? null);
-        setDirty(false);
-        setBanner({
-          tone: 'success',
-          text: `Sinkronisasi HR ${activeStudioId} selesai — Koordinator: ${json.database.koordinatorName || '-'} · Tim Keuangan: ${json.database.financePicName || '-'} · ${json.database.members.length} personel.`,
-        });
-      } else {
-        setBanner({
-          tone: 'error',
-          text: json?.error || `Gagal sinkronisasi data HR untuk ${activeStudioId}.`,
-        });
-      }
-    } catch {
-      if (seq === fetchSeqRef.current) {
-        setBanner({
-          tone: 'error',
-          text: 'Terjadi kesalahan jaringan saat menyinkronkan data HR.',
-        });
-      }
-    } finally {
-      if (seq === fetchSeqRef.current) {
-        setIsSyncing(false);
-      }
-    }
-  }, [apiUrl, activeStudioId]);
-
   const persistDatabase = useCallback(
     async (target: StudioPayrollDatabase, successText: string) => {
       setSaving(true);
@@ -619,15 +579,6 @@ export function PayrollDatabasePanel({
           <div className="flex flex-wrap items-center gap-1.5 shrink-0">
             <button
               type="button"
-              onClick={() => void handleSyncFromHr()}
-              disabled={isSyncing || saving}
-              title="Tarik ulang Koordinator, Tim Keuangan & daftar staf aktif dari HR"
-              className="rounded-full border border-[#845E7D]/35 bg-[#845E7D]/10 hover:bg-[#845E7D] hover:text-white px-3 py-1.5 text-[11px] font-semibold text-[#7E5A79] dark:text-[#DFC5DA] transition-colors disabled:opacity-50"
-            >
-              ↻ Sync dari HR
-            </button>
-            <button
-              type="button"
               onClick={handleResetToSeed}
               disabled={saving}
               className="rounded-full border border-zinc-200/80 dark:border-white/15 bg-white/80 dark:bg-white/[0.05] px-3 py-1.5 text-[11px] font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/10 transition-colors disabled:opacity-50"
@@ -884,7 +835,7 @@ export function PayrollDatabasePanel({
                       colSpan={15}
                       className="py-7 text-center text-xs text-zinc-500 dark:text-zinc-400"
                     >
-                      Belum ada data personel pada filter ini. Klik &ldquo;+ Tambah Personel&rdquo; atau &ldquo;↻ Sync dari HR&rdquo;.
+                      Belum ada data personel pada filter ini. Klik &ldquo;+ Tambah Personel&rdquo; atau &ldquo;⇄ Singkronkan&rdquo;.
                     </td>
                   </tr>
                 ) : (
