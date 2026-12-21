@@ -3,6 +3,7 @@ import {
   applyHrContactFields,
   extractHrContactFields,
   getDefaultStudioPayrollDatabase,
+  mergeHrContactIntoMembers,
   reconcilePayrollDatabaseWithHr,
   type StudioPayrollDatabase,
 } from '@/lib/payroll-database';
@@ -116,5 +117,39 @@ describe('HR Data Diri -> Database Gaji (WA, rekening, alamat)', () => {
       'Kyara A',
       'Santren',
     ]);
+  });
+});
+
+describe('tombol Singkronkan: mergeHrContactIntoMembers', () => {
+  it('copies only contact & bank fields, keeps salaries and unsaved edits', () => {
+    const current = [
+      baseMember({ id: 'm-1', baseSalaryIdr: 2_222_000, role: 'Edit Belum Disimpan' }),
+      baseMember({ id: 'm-2', name: 'Kyara', email: '', phone: '0800', address: 'Lama' }),
+    ];
+    const fresh = [
+      baseMember({ id: 'm-1', phone: '0819', bankAccount: '104', bankHolder: 'Tri R', address: 'Salam', baseSalaryIdr: 1 }),
+      baseMember({ id: 'm-2', name: 'Kyara', email: '', phone: '', address: 'Santren' }),
+    ];
+    const { members, changedCount } = mergeHrContactIntoMembers(current, fresh);
+    expect(changedCount).toBe(2);
+    expect(members[0]).toMatchObject({
+      phone: '0819',
+      bankAccount: '104',
+      bankHolder: 'Tri R',
+      address: 'Salam',
+      baseSalaryIdr: 2_222_000,
+      role: 'Edit Belum Disimpan',
+    });
+    // empty fresh value never clears
+    expect(members[1].phone).toBe('0800');
+    expect(members[1].address).toBe('Santren');
+  });
+
+  it('reports zero changes when already in sync, and skips unmatched rows', () => {
+    const current = [baseMember({ id: 'm-1', phone: '0819' }), baseMember({ id: 'm-x', name: 'Orang Lain', email: 'x@y' })];
+    const fresh = [baseMember({ id: 'm-1', phone: '0819' })];
+    const res = mergeHrContactIntoMembers(current, fresh);
+    expect(res.changedCount).toBe(0);
+    expect(res.members[1]).toBe(current[1]);
   });
 });
