@@ -383,6 +383,7 @@ export interface HrPayrollUserInput {
   studio_ids?: readonly string[] | null;
   finance_studio_ids?: readonly string[] | null;
   is_active?: boolean | null;
+  hr_meta?: Record<string, unknown> | null;
 }
 
 export interface HrPayrollTalentInput {
@@ -391,6 +392,62 @@ export interface HrPayrollTalentInput {
   role_label?: string | null;
   email?: string | null;
   is_active?: boolean | null;
+  hr_meta?: Record<string, unknown> | null;
+}
+
+export interface HrContactFields {
+  phone: string;
+  bankAccount: string;
+  bankHolder: string;
+  address: string;
+}
+
+function firstNonEmptyMetaString(
+  meta: Record<string, unknown> | null | undefined,
+  keys: readonly string[]
+): string {
+  if (!meta || typeof meta !== 'object') return '';
+  for (const key of keys) {
+    const v = meta[key];
+    if (typeof v === 'string' && v.trim()) return v.trim();
+    if (typeof v === 'number' && Number.isFinite(v)) return String(v);
+  }
+  return '';
+}
+
+/**
+ * Extracts personal contact & bank fields from HR `hr_meta`
+ * (users / studio_talents). Empty strings mean "HR has no value".
+ */
+export function extractHrContactFields(
+  meta: Record<string, unknown> | null | undefined
+): HrContactFields {
+  return {
+    phone: firstNonEmptyMetaString(meta, ['whatsapp', 'phone']),
+    bankAccount: firstNonEmptyMetaString(meta, ['bank_account', 'bankAccountNumber']),
+    bankHolder: firstNonEmptyMetaString(meta, ['bank_holder']),
+    address: firstNonEmptyMetaString(meta, ['address']),
+  };
+}
+
+/**
+ * HR (Data Diri) is the source of truth for WhatsApp, rekening & alamat.
+ * Non-empty HR values replace payroll values; an empty HR value never clears
+ * payroll. Bank holder differing only by letter case is kept as-is.
+ */
+export function applyHrContactFields<
+  T extends { phone: string; bankAccount: string; bankHolder: string; address: string },
+>(member: T, meta: Record<string, unknown> | null | undefined): T {
+  const hr = extractHrContactFields(meta);
+  const holderSame =
+    hr.bankHolder.toLowerCase() === (member.bankHolder ?? '').trim().toLowerCase();
+  return {
+    ...member,
+    phone: hr.phone || member.phone,
+    bankAccount: hr.bankAccount || member.bankAccount,
+    bankHolder: hr.bankHolder && !holderSame ? hr.bankHolder : member.bankHolder,
+    address: hr.address || member.address,
+  };
 }
 
 function personsMatchHr(
@@ -639,13 +696,18 @@ export function reconcilePayrollDatabaseWithHr(
       );
 
     // Keep Pendamping rows intact (unless they are specifically the studio's live Koordinator)
+    const hrMeta = matchedUser?.hr_meta ?? matchedTalent?.hr_meta ?? null;
+
     if (isPendampingStatus(member.status)) {
-      return {
-        ...member,
-        email: member.email || matchedUser?.email?.trim() || '',
-        signatureUrl:
-          member.signatureUrl || resolveDefaultSignatureUrl(member.name),
-      };
+      return applyHrContactFields(
+        {
+          ...member,
+          email: member.email || matchedUser?.email?.trim() || '',
+          signatureUrl:
+            member.signatureUrl || resolveDefaultSignatureUrl(member.name),
+        },
+        hrMeta
+      );
     }
 
     let nextRole = member.role;
@@ -669,16 +731,19 @@ export function reconcilePayrollDatabaseWithHr(
       nextRole = matchedTalent.role_label.trim();
     }
 
-    return {
-      ...member,
-      role: nextRole,
-      email:
-        matchedUser?.email?.trim() ||
-        matchedTalent?.email?.trim() ||
-        member.email,
-      signatureUrl:
-        member.signatureUrl || resolveDefaultSignatureUrl(member.name),
-    };
+    return applyHrContactFields(
+      {
+        ...member,
+        role: nextRole,
+        email:
+          matchedUser?.email?.trim() ||
+          matchedTalent?.email?.trim() ||
+          member.email,
+        signatureUrl:
+          member.signatureUrl || resolveDefaultSignatureUrl(member.name),
+      },
+      hrMeta
+    );
   });
 
   // 4. Append missing active HR staff (Tier 3-4 or explicitly assigned Koordinator; skip Tier 1 CEO, supervisor-only Tier 2, & Pendamping roles)
@@ -703,35 +768,40 @@ export function reconcilePayrollDatabaseWithHr(
       continue;
     }
 
-    reconciledMembers.push({
-      id: `${studioKey}-hr-${user.id || appendCounter++}`,
-      name: cleanName,
-      gender: '',
-      status: 'Karyawan',
-      role: isLiveKoor
-        ? 'Koordinator'
-        : user.role_label?.trim() || user.division?.trim() || 'Tim Studio',
-      address: '',
-      email: user.email?.trim() || '',
-      phone: '',
-      bankAccount: '',
-      bankHolder: cleanName,
-      joinDate: '',
-      birthDate: '',
-      baseSalaryIdr: 0,
-      bonusIdr: 0,
-      commissionIdr: 0,
-      overtimeIdr: 0,
-      allowanceKosIdr: 0,
-      allowanceLunchIdr: 0,
-      allowanceCommIdr: 0,
-      allowanceTransportIdr: 0,
-      allowanceHealthIdr: 0,
-      allowanceRiceIdr: 0,
-      manualShuIdr: 0,
-      signatureUrl: resolveDefaultSignatureUrl(cleanName),
-      isActive: true,
-    });
+    reconciledMembers.push(
+      applyHrContactFields(
+        {
+          id: `${studioKey}-hr-${user.id || appendCounter++}`,
+          name: cleanName,
+          gender: '',
+          status: 'Karyawan',
+          role: isLiveKoor
+          ? 'Koordinator'
+          : user.role_label?.trim() || user.division?.trim() || 'Tim Studio',
+          address: '',
+          email: user.email?.trim() || '',
+          phone: '',
+          bankAccount: '',
+          bankHolder: cleanName,
+          joinDate: '',
+          birthDate: '',
+          baseSalaryIdr: 0,
+          bonusIdr: 0,
+          commissionIdr: 0,
+          overtimeIdr: 0,
+          allowanceKosIdr: 0,
+          allowanceLunchIdr: 0,
+          allowanceCommIdr: 0,
+          allowanceTransportIdr: 0,
+          allowanceHealthIdr: 0,
+          allowanceRiceIdr: 0,
+          manualShuIdr: 0,
+          signatureUrl: resolveDefaultSignatureUrl(cleanName),
+          isActive: true,
+        },
+        user.hr_meta
+      )
+    );
   }
 
   // 5. Append missing active HR studio talents
@@ -747,33 +817,38 @@ export function reconcilePayrollDatabaseWithHr(
       continue;
     }
 
-    reconciledMembers.push({
-      id: `${studioKey}-talent-${talent.id || appendCounter++}`,
-      name: cleanName,
-      gender: '',
-      status: 'Karyawan',
-      role: talent.role_label?.trim() || 'Artist / Talent',
-      address: '',
-      email: talent.email?.trim() || '',
-      phone: '',
-      bankAccount: '',
-      bankHolder: cleanName,
-      joinDate: '',
-      birthDate: '',
-      baseSalaryIdr: 0,
-      bonusIdr: 0,
-      commissionIdr: 0,
-      overtimeIdr: 0,
-      allowanceKosIdr: 0,
-      allowanceLunchIdr: 0,
-      allowanceCommIdr: 0,
-      allowanceTransportIdr: 0,
-      allowanceHealthIdr: 0,
-      allowanceRiceIdr: 0,
-      manualShuIdr: 0,
-      signatureUrl: resolveDefaultSignatureUrl(cleanName),
-      isActive: true,
-    });
+    reconciledMembers.push(
+      applyHrContactFields(
+        {
+          id: `${studioKey}-talent-${talent.id || appendCounter++}`,
+          name: cleanName,
+          gender: '',
+          status: 'Karyawan',
+          role: talent.role_label?.trim() || 'Artist / Talent',
+          address: '',
+          email: talent.email?.trim() || '',
+          phone: '',
+          bankAccount: '',
+          bankHolder: cleanName,
+          joinDate: '',
+          birthDate: '',
+          baseSalaryIdr: 0,
+          bonusIdr: 0,
+          commissionIdr: 0,
+          overtimeIdr: 0,
+          allowanceKosIdr: 0,
+          allowanceLunchIdr: 0,
+          allowanceCommIdr: 0,
+          allowanceTransportIdr: 0,
+          allowanceHealthIdr: 0,
+          allowanceRiceIdr: 0,
+          manualShuIdr: 0,
+          signatureUrl: resolveDefaultSignatureUrl(cleanName),
+          isActive: true,
+        },
+        talent.hr_meta
+      )
+    );
   }
 
   return applyDefaultSignaturesToDatabase({

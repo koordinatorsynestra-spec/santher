@@ -221,13 +221,13 @@ export async function GET(request: NextRequest) {
           auth.supabaseAdmin
             .from('users')
             .select(
-              'id, full_name, email, role_label, division, tier, studio_ids, finance_studio_ids, assigned_account_ids, is_active'
+              'id, full_name, email, role_label, division, tier, studio_ids, finance_studio_ids, assigned_account_ids, is_active, hr_meta'
             )
             .eq('is_active', true),
           auth.supabaseAdmin.from('accounts').select('id, studio_id'),
           auth.supabaseAdmin
             .from('studio_talents')
-            .select('id, studio_id, full_name, role_label, division, is_active')
+            .select('id, studio_id, full_name, role_label, division, is_active, hr_meta')
             .eq('is_active', true),
           auth.supabaseAdmin.from('studios').select('id, coordinator_name'),
         ]);
@@ -396,7 +396,7 @@ export async function GET(request: NextRequest) {
         auth.supabaseAdmin
           .from('users')
           .select(
-            'id, full_name, email, role_label, division, tier, studio_ids, finance_studio_ids, assigned_account_ids, is_active'
+            'id, full_name, email, role_label, division, tier, studio_ids, finance_studio_ids, assigned_account_ids, is_active, hr_meta'
           )
           .eq('is_active', true),
         auth.supabaseAdmin
@@ -405,7 +405,7 @@ export async function GET(request: NextRequest) {
           .in('studio_id', lookupKeys),
         auth.supabaseAdmin
           .from('studio_talents')
-          .select('id, studio_id, full_name, role_label, division, is_active')
+          .select('id, studio_id, full_name, role_label, division, is_active, hr_meta')
           .in('studio_id', lookupKeys)
           .eq('is_active', true),
         auth.supabaseAdmin.from('studios').select('id, coordinator_name'),
