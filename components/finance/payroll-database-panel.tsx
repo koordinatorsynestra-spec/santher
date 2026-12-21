@@ -15,6 +15,7 @@ import {
   computeShuDistribution,
   getDefaultStudioPayrollDatabase,
   isPendampingStatus,
+  mergeHrContactIntoMembers,
   normalizePayrollStudioKey,
   resolveSalaryBaseLabel,
   type PayrollFixedExpenseRow,
@@ -117,6 +118,7 @@ export function PayrollDatabasePanel({
     return cached?.updatedAt ?? null;
   });
   const [isSyncing, setIsSyncing] = useState(false);
+  const [isSyncingContact, setIsSyncingContact] = useState(false);
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [banner, setBanner] = useState<{
@@ -232,51 +234,114 @@ export function PayrollDatabasePanel({
     }
   }, [apiUrl, activeStudioId]);
 
-  const handleSaveDatabase = useCallback(async () => {
-    setSaving(true);
-    setBanner(null);
-    try {
-      const res = await fetch('/api/payroll-database', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          studioId: studioKey,
-          database: { ...db, studioId: studioKey },
-        }),
-      });
-      const json = (await res.json().catch(() => null)) as PayrollApiResponse | null;
-      if (!res.ok || !json?.ok) {
+  const persistDatabase = useCallback(
+    async (target: StudioPayrollDatabase, successText: string) => {
+      setSaving(true);
+      setBanner(null);
+      try {
+        const res = await fetch('/api/payroll-database', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            studioId: studioKey,
+            database: { ...target, studioId: studioKey },
+          }),
+        });
+        const json = (await res.json().catch(() => null)) as PayrollApiResponse | null;
+        if (!res.ok || !json?.ok) {
+          setBanner({
+            tone: 'error',
+            text: json?.error || 'Gagal menyimpan Database Studio.',
+          });
+          return;
+        }
+        invalidateClientFetchCache('/api/payroll-database');
+        if (json.database) {
+          setDb(json.database);
+          onDatabaseSaved?.(json.database);
+        }
+        setSourceLabel('database');
+        setUpdatedAt(json.updatedAt ?? new Date().toISOString());
+        dirtyRef.current = false;
+        setDirty(false);
+        setBanner({ tone: 'success', text: successText });
+      } catch (err) {
         setBanner({
           tone: 'error',
-          text: json?.error || 'Gagal menyimpan Database Studio.',
+          text:
+            err instanceof Error
+              ? err.message
+              : 'Terjadi kesalahan jaringan saat menyimpan database.',
+        });
+      } finally {
+        setSaving(false);
+      }
+    },
+    [studioKey, onDatabaseSaved]
+  );
+
+  const handleSaveDatabase = useCallback(
+    () =>
+      persistDatabase(
+        db,
+        `Database Studio ${activeStudioId} berhasil disimpan ke server.`
+      ),
+    [persistDatabase, db, activeStudioId]
+  );
+
+  // "Singkronkan": tarik ulang WA, rekening, atas nama & alamat dari Data Diri HR
+  const handleSyncContactFromHr = useCallback(async () => {
+    setIsSyncingContact(true);
+    setBanner(null);
+    invalidateClientFetchCache('/api/payroll-database');
+    try {
+      const json = await fetchJsonCached<PayrollApiResponse>(apiUrl, {
+        force: true,
+      });
+      if (!json?.ok || !json.database) {
+        setBanner({
+          tone: 'error',
+          text:
+            json?.error ||
+            `Gagal mengambil data HR untuk ${activeStudioId}. Coba lagi.`,
         });
         return;
       }
-      invalidateClientFetchCache('/api/payroll-database');
-      if (json.database) {
-        setDb(json.database);
-        onDatabaseSaved?.(json.database);
+      const { members, changedCount } = mergeHrContactIntoMembers(
+        db.members,
+        json.database.members
+      );
+      if (changedCount === 0) {
+        setBanner({
+          tone: 'success',
+          text: `Kontak & rekening ${activeStudioId} sudah sama dengan Data Diri HR.`,
+        });
+        return;
       }
-      setSourceLabel('database');
-      setUpdatedAt(json.updatedAt ?? new Date().toISOString());
-      dirtyRef.current = false;
-      setDirty(false);
-      setBanner({
-        tone: 'success',
-        text: `Database Studio ${activeStudioId} berhasil disimpan ke server.`,
-      });
-    } catch (err) {
+      const nextDb: StudioPayrollDatabase = { ...db, members };
+      if (dirtyRef.current) {
+        // Ada perubahan lain yang belum disimpan: terapkan saja, user yang menekan Simpan.
+        mutateDb(() => nextDb);
+        setBanner({
+          tone: 'success',
+          text: `${changedCount} personel diperbarui dari Data Diri HR. Klik "Simpan Database" untuk menyimpan bersama perubahan lain.`,
+        });
+        return;
+      }
+      setDb(nextDb);
+      await persistDatabase(
+        nextDb,
+        `${changedCount} personel disinkronkan dari Data Diri HR (WA, rekening, alamat) dan disimpan.`
+      );
+    } catch {
       setBanner({
         tone: 'error',
-        text:
-          err instanceof Error
-            ? err.message
-            : 'Terjadi kesalahan jaringan saat menyimpan database.',
+        text: 'Terjadi kesalahan jaringan saat menyinkronkan kontak & rekening.',
       });
     } finally {
-      setSaving(false);
+      setIsSyncingContact(false);
     }
-  }, [studioKey, db, activeStudioId, onDatabaseSaved]);
+  }, [apiUrl, activeStudioId, db, mutateDb, persistDatabase]);
 
   const handleResetToSeed = useCallback(() => {
     if (
@@ -771,6 +836,18 @@ export function PayrollDatabasePanel({
                 </button>
               ))}
             </div>
+
+            {(tableView === 'IDENTITY' || tableView === 'FULL') && (
+              <button
+                type="button"
+                onClick={() => void handleSyncContactFromHr()}
+                disabled={isSyncingContact || isSyncing || saving}
+                title="Ambil ulang No WA, No Rekening, Atas Nama & Alamat dari Data Diri HR"
+                className="rounded-full border border-[#845E7D]/35 bg-[#845E7D]/10 hover:bg-[#845E7D] hover:text-white px-3 py-1 text-[11px] font-semibold text-[#7E5A79] dark:text-[#DFC5DA] transition-colors disabled:opacity-50"
+              >
+                {isSyncingContact ? 'Menyinkronkan...' : '⇄ Singkronkan'}
+              </button>
+            )}
 
             <button
               type="button"

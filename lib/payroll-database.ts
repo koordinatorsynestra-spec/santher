@@ -1973,3 +1973,46 @@ export function canAccessPayrollDatabase(
   );
   return opSlugs.includes(targetSlug) || financeSlugs.includes(targetSlug);
 }
+
+export interface HrContactMergeResult {
+  members: PayrollMemberRow[];
+  /** Number of personnel rows whose WA / rekening / atas nama / alamat changed. */
+  changedCount: number;
+}
+
+/**
+ * "Singkronkan" (tab Identitas, Kontak & Rekening): copies ONLY phone,
+ * bankAccount, bankHolder & address from a freshly HR-reconciled database into
+ * the current (possibly unsaved) member list. Every other field — salaries,
+ * allowances, status, signatures, unsaved edits — is left untouched. Empty
+ * fresh values never clear the current value.
+ */
+export function mergeHrContactIntoMembers(
+  current: readonly PayrollMemberRow[],
+  fresh: readonly PayrollMemberRow[]
+): HrContactMergeResult {
+  let changedCount = 0;
+  const members = current.map((m) => {
+    const src =
+      fresh.find((f) => f.id && f.id === m.id) ??
+      fresh.find((f) => personsMatchHr(f.name, f.email, m.name, m.email));
+    if (!src) return m;
+    const next = {
+      ...m,
+      phone: src.phone?.trim() ? src.phone : m.phone,
+      bankAccount: src.bankAccount?.trim() ? src.bankAccount : m.bankAccount,
+      bankHolder: src.bankHolder?.trim() ? src.bankHolder : m.bankHolder,
+      address: src.address?.trim() ? src.address : m.address,
+    };
+    if (
+      next.phone !== m.phone ||
+      next.bankAccount !== m.bankAccount ||
+      next.bankHolder !== m.bankHolder ||
+      next.address !== m.address
+    ) {
+      changedCount += 1;
+    }
+    return next;
+  });
+  return { members, changedCount };
+}
