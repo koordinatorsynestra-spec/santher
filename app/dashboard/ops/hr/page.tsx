@@ -33,6 +33,7 @@ import {
 } from '@/lib/hr-roster-utils';
 import {
   HR_DOC_KEYS,
+  isDirectRenderableDocUrl,
   parseHrDocumentSlot,
   validateHrDocumentFile,
   type HrStoredDocumentObject,
@@ -172,15 +173,8 @@ function countDocs(docs: HrMemberDocuments): number {
 }
 
 function isDirectRenderableUrl(raw?: string | null): boolean {
-  if (!raw) return false;
-  const clean = raw.trim().toLowerCase();
-  return (
-    clean.startsWith('http://') ||
-    clean.startsWith('https://') ||
-    clean.startsWith('data:') ||
-    clean.startsWith('blob:') ||
-    clean.startsWith('/')
-  );
+  // Stored private-bucket signed URLs (hr-vault / proofs) expire; never render them directly.
+  return isDirectRenderableDocUrl(raw);
 }
 
 function extractPersonDocuments(

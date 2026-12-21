@@ -193,6 +193,37 @@ export function stripHrVaultBucketPrefix(rawPath: string): string {
   return clean;
 }
 
+/**
+ * True for Supabase Storage URLs that point at the PRIVATE `hr-vault` / `proofs`
+ * buckets via `/object/sign/` or `/object/authenticated/`. Such URLs saved in
+ * `hr_meta` carry a short-lived token that is usually already expired, so they
+ * must not be rendered directly — the UI waits for a freshly signed URL instead.
+ */
+export function isPrivateStorageObjectUrl(raw?: string | null): boolean {
+  if (!raw) return false;
+  return /\/storage\/v1\/object\/(?:sign|authenticated)\/(?:hr-vault|proofs)\//i.test(
+    raw.trim()
+  );
+}
+
+/**
+ * Whether a stored document URL can be used directly as an <img>/<a> source.
+ * Private-bucket signed URLs are excluded (token likely expired → HTTP 400).
+ */
+export function isDirectRenderableDocUrl(raw?: string | null): boolean {
+  if (!raw) return false;
+  const clean = raw.trim().toLowerCase();
+  if (!clean) return false;
+  if (isPrivateStorageObjectUrl(clean)) return false;
+  return (
+    clean.startsWith('http://') ||
+    clean.startsWith('https://') ||
+    clean.startsWith('data:') ||
+    clean.startsWith('blob:') ||
+    clean.startsWith('/')
+  );
+}
+
 export function isHrVaultObjectPath(raw?: string | null): boolean {
   if (!raw) return false;
   const clean = raw.trim();
