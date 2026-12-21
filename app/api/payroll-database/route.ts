@@ -170,6 +170,28 @@ const ALL_PAYROLL_STUDIO_KEYS = Array.from(
  *   with live HR, or gracefully falls back to `getDefaultStudioPayrollDatabase(studioId)`.
  * Strictly returns HTTP 403 for non-finance Tier 4 Admins (including LTK Invoice-Only Admins).
  */
+/**
+ * Maps normalized studio slug -> Administrasi Studio Koordinator
+ * (`public.studios.coordinator_name`). A failed or missing studios query
+ * yields an empty map so payroll falls back to HR-derived Koordinator.
+ */
+function buildStudioCoordinatorMap(
+  res: PromiseSettledResult<{
+    data: unknown;
+    error: { message?: string } | null;
+  }>
+): Map<string, string> {
+  const map = new Map<string, string>();
+  if (res.status !== 'fulfilled' || res.value.error) return map;
+  const rows = Array.isArray(res.value.data) ? res.value.data : [];
+  for (const r of rows as Array<{ id?: string | null; coordinator_name?: string | null }>) {
+    const slug = normalizeStudioSlug(r?.id ?? '');
+    const name = (r?.coordinator_name ?? '').trim();
+    if (slug && name) map.set(slug, name);
+  }
+  return map;
+}
+
 export async function GET(request: NextRequest) {
   try {
     const auth = await verifyActiveCaller();
@@ -191,7 +213,7 @@ export async function GET(request: NextRequest) {
         return NextResponse.json({ ok: true, summaries: {} });
       }
 
-      const [payrollRes, usersRes, accountsRes, talentsRes] =
+      const [payrollRes, usersRes, accountsRes, talentsRes, studiosRes] =
         await Promise.allSettled([
           auth.supabaseAdmin
             .from('studio_payroll_databases')
@@ -207,7 +229,10 @@ export async function GET(request: NextRequest) {
             .from('studio_talents')
             .select('id, studio_id, full_name, role_label, division, is_active')
             .eq('is_active', true),
+          auth.supabaseAdmin.from('studios').select('id, coordinator_name'),
         ]);
+
+      const studioCoordinatorBySlug = buildStudioCoordinatorMap(studiosRes);
 
       const warnings: string[] = [];
       const allChecks: SettledQueryCheck[] = [
@@ -315,7 +340,8 @@ export async function GET(request: NextRequest) {
           baseDb,
           hrStudioUsers,
           hrStudioTalents,
-          hrFinanceUsers
+          hrFinanceUsers,
+          studioCoordinatorBySlug.get(rbacSlug) ?? null
         );
         const ffBuilt = buildFFExpensesFromPayrollDatabase(reconciledDb);
         const entry = {
@@ -360,7 +386,7 @@ export async function GET(request: NextRequest) {
     const rbacSlug = normalizeStudioSlug(studioKey);
 
     // Fetch saved payroll database + live HR users, studio accounts & studio_talents concurrently
-    const [payrollRes, usersRes, accountsRes, talentsRes] =
+    const [payrollRes, usersRes, accountsRes, talentsRes, studiosRes] =
       await Promise.allSettled([
         auth.supabaseAdmin
           .from('studio_payroll_databases')
@@ -382,6 +408,7 @@ export async function GET(request: NextRequest) {
           .select('id, studio_id, full_name, role_label, division, is_active')
           .in('studio_id', lookupKeys)
           .eq('is_active', true),
+        auth.supabaseAdmin.from('studios').select('id, coordinator_name'),
       ]);
 
     const payrollQuery =
@@ -473,7 +500,8 @@ export async function GET(request: NextRequest) {
       baseDb,
       hrStudioUsers,
       hrStudioTalents,
-      hrFinanceUsers
+      hrFinanceUsers,
+      buildStudioCoordinatorMap(studiosRes).get(rbacSlug) ?? null
     );
 
     return NextResponse.json({
