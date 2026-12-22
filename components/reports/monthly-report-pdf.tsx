@@ -2575,7 +2575,7 @@ export function MonthlyReportPdfDocument({
                   </Text>
                 </View>
                 <Text style={{ fontSize: 8, ...fh.nBold, color: P.accent }}>
-                  PERIODE: {periodUpperLabel} // FX {formatIDR(fxRate)}
+                  PERIODE: {periodUpperLabel} {'//'} FX {formatIDR(fxRate)}
                 </Text>
               </View>
 

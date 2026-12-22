@@ -938,7 +938,6 @@ export function buildNormalizedAccountScopeMatcher(
  * NEVER uses `.eq('is_done', false)` in SQL (so rows with `is_done IS NULL` are never dropped).
  */
 export async function runPeriodCarryOverInSupabase(
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   supabaseAdminClient: any,
   targetPeriodKey: string,
   scope?: PeriodCarryOverScope
