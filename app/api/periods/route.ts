@@ -50,7 +50,7 @@ async function verifyActiveCaller() {
     };
   }
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user: authUser },
     error: authErr,

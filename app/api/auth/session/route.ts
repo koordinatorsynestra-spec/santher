@@ -47,7 +47,7 @@ async function hasAuthenticatedSupabaseUser(): Promise<boolean> {
     return true;
   }
   try {
-    const supabase = createClient();
+    const supabase = await createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();

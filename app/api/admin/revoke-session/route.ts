@@ -62,7 +62,7 @@ export async function POST(request: NextRequest) {
     if (bypassSession) {
       callerProfile = { ...TEST_ADMIN_USER_PROFILE };
     } else {
-      const supabase = createClient();
+      const supabase = await createClient();
       const {
         data: { user: callerAuthUser },
         error: authError,

@@ -10,7 +10,7 @@ import {
  */
 export async function getTestAdminServerSession(): Promise<TestAdminCookiePayload | null> {
   try {
-    const cookieStore = cookies();
+    const cookieStore = await cookies();
     return await getTestAdminSessionFromCookies(cookieStore);
   } catch {
     return null;
