@@ -3039,7 +3039,7 @@ export default function GeneralReportDownloadPage() {
                             }}
                             className="text-[11px] font-bold"
                           >
-                            PERIODE: {periodUpperLabel} // FX{' '}
+                            PERIODE: {periodUpperLabel} {'//'} FX{' '}
                             {formatIDR(fxRate)}
                           </span>
                         </div>
