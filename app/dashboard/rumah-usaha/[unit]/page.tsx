@@ -4,12 +4,13 @@ import type { RumahUsahaUnitId } from '@/lib/auth/session-guard';
 
 const VALID_UNITS = new Set<RumahUsahaUnitId>(['santer']);
 
-export default function RumahUsahaUnitPage({
+export default async function RumahUsahaUnitPage({
   params,
 }: {
-  params: { unit: string };
+  params: Promise<{ unit: string }>;
 }) {
-  const normalized = (params.unit ?? '').trim().toLowerCase() as RumahUsahaUnitId;
+  const { unit } = await params;
+  const normalized = (unit ?? '').trim().toLowerCase() as RumahUsahaUnitId;
   if (!VALID_UNITS.has(normalized)) {
     notFound();
   }

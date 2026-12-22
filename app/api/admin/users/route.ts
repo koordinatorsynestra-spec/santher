@@ -25,7 +25,7 @@ async function verifyTier1Caller() {
     };
   }
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user: authUser },
     error: authErr,
