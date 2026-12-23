@@ -10,7 +10,7 @@ import {
   getDefaultRouteForViewer,
   getManifestSubmissionKey,
   getSafeStudioMonthlyRecord,
-  getStudioMonthlyUsd,
+  getStudioSwitcherUsd,
   getStudioVerifiedEquity,
   getViewerDisplayRole,
   resetWorkspaceAuthForSignOut,
@@ -1911,7 +1911,11 @@ export default function DashboardLayout({
                           ).map((slug) => {
                             const stId = STUDIO_SLUG_TO_ID[slug];
                             const rec = getSafeStudioMonthlyRecord(store, activeMonth, stId);
-                            const monthlyUsd = getStudioMonthlyUsd(rec);
+                            const monthlyUsd = getStudioSwitcherUsd(
+                  rec,
+                  store.orderEntries[stId],
+                  store.inboxEntries[stId]
+                );
                             const eqSummary = getStudioVerifiedEquity(
                               store.equityItemsByStudio[stId] ?? []
                             );
@@ -2306,7 +2310,11 @@ export default function DashboardLayout({
               ).map((slug) => {
                 const stId = STUDIO_SLUG_TO_ID[slug];
                 const rec = getSafeStudioMonthlyRecord(store, activeMonth, stId);
-                const monthlyUsd = getStudioMonthlyUsd(rec);
+                const monthlyUsd = getStudioSwitcherUsd(
+                  rec,
+                  store.orderEntries[stId],
+                  store.inboxEntries[stId]
+                );
                 const eqSummary = getStudioVerifiedEquity(
                   store.equityItemsByStudio[stId] ?? []
                 );
