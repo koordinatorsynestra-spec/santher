@@ -2345,6 +2345,10 @@ export default function DailySheetAdminPage() {
   const isFocusedLtk = Boolean(
     focusedAccountMeta && isLtkAccount(focusedAccountMeta)
   );
+  // Graviora LTK: Order Progress is the only section; every order nominal = Earning,
+  // only `Sudah Bayar` orders = Omzet (see finance-engine summarizeAccountOrders).
+  const isGravioraLtkFocus =
+    isFocusedLtk && (studioId ?? '').trim().toLowerCase() === 'graviora';
   const hasFiverrInScope =
     effectiveAccountId === 'ALL'
       ? visibleAccounts.some((a) => isFiverrPlatform(a.platform))
@@ -3917,8 +3921,10 @@ export default function DailySheetAdminPage() {
     );
   }
 
+  // Graviora: Target Bulanan uses Earning (LTK = all orders, paid + unpaid).
+  const isGravioraStudio = (studioId ?? '').trim().toLowerCase() === 'graviora';
   const targetProgressPct = calculateTargetProgressPct(
-    orderCounter.earnUSD,
+    isGravioraStudio ? orderCounter.targetEarnUSD : orderCounter.earnUSD,
     resolvedDailyTarget.targetUsd
   );
 
@@ -3960,6 +3966,49 @@ export default function DailySheetAdminPage() {
 
         {/* Primary Metric Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {isGravioraLtkFocus ? (
+            <>
+              <div
+                data-testid="ltk-earning-card"
+                className="rounded-xl border border-zinc-200/70 dark:border-white/[0.08] bg-white/60 dark:bg-white/[0.03] p-3.5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs text-zinc-500 dark:text-zinc-400 block">
+                    Earning (Semua Order)
+                  </span>
+                  <span className="text-[10px] font-semibold tabular-nums text-zinc-500 dark:text-zinc-400">
+                    {orderCounter.ltkOrderEarnCount}x
+                  </span>
+                </div>
+                <span className="sw-metric text-[19px] leading-none">
+                  {formatIDR(usdToIdr(orderCounter.ltkOrderEarnUSD, fxRate))}
+                </span>
+                <span className="block text-[11px] text-zinc-500 dark:text-zinc-400 tabular-nums mt-0.5">
+                  {formatUSD(orderCounter.ltkOrderEarnUSD)} · dasar Target Bulanan
+                </span>
+              </div>
+              <div
+                data-testid="ltk-omzet-card"
+                className="rounded-xl border border-[#7CA982]/25 bg-[#5E9E7E]/10 p-3.5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs text-[#4E7A56] dark:text-[#5E9E7E] block">
+                    Omzet (Sudah Bayar)
+                  </span>
+                  <span className="text-[10px] font-semibold tabular-nums text-[#4E7A56] dark:text-[#5E9E7E]">
+                    {orderCounter.earnCount}x
+                  </span>
+                </div>
+                <span className="sw-metric text-[19px] leading-none">
+                  {formatIDR(usdToIdr(orderCounter.earnUSD, fxRate))}
+                </span>
+                <span className="block text-[11px] text-zinc-500 dark:text-zinc-400 tabular-nums mt-0.5">
+                  {formatUSD(orderCounter.earnUSD)} · masuk laporan
+                </span>
+              </div>
+            </>
+          ) : (
+          <>
           <div className="rounded-xl border border-zinc-200/70 dark:border-white/[0.08] bg-white/60 dark:bg-white/[0.03] p-3.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs text-zinc-500 dark:text-zinc-400 block">
@@ -3993,6 +4042,8 @@ export default function DailySheetAdminPage() {
               {formatIDR(usdToIdr(orderCounter.boostUSD, fxRate))}
             </span>
           </div>
+          </>
+          )}
 
           <div className="sm:col-span-2 rounded-xl border border-zinc-200/70 dark:border-white/[0.08] bg-white/60 dark:bg-white/[0.03] p-3.5">
             <div className="flex items-center justify-between gap-2">
@@ -4545,7 +4596,9 @@ export default function DailySheetAdminPage() {
               [
                 {
                   id: 'inbox_orders',
-                  label: 'Inbox & Order Progress',
+                  label: isGravioraLtkFocus
+                    ? 'Order Progress'
+                    : 'Inbox & Order Progress',
                 },
                 {
                   id: 'outsource',
@@ -5134,7 +5187,8 @@ export default function DailySheetAdminPage() {
             <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 items-start">
               {/* LEFT / CENTER 8 COLS: Inbox Progress + Order Progress Master Table */}
               <div className="xl:col-span-8 space-y-6">
-                {/* 1A. INBOX PROGRESS TABLE */}
+                {/* 1A. INBOX PROGRESS TABLE (hidden for Graviora LTK: Order Progress only) */}
+                {!isGravioraLtkFocus && (
                 <section className="glass-card overflow-hidden">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200/60 dark:border-white/[0.06] px-5 py-4">
                     <div className="flex flex-wrap items-center gap-2">
@@ -5513,6 +5567,7 @@ export default function DailySheetAdminPage() {
                     </table>
                   </div>
                 </section>
+                )}
 
                 {/* 1B. ORDER PROGRESS MASTER TABLE */}
                 <section className="glass-card overflow-hidden">

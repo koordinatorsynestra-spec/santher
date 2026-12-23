@@ -602,6 +602,20 @@ export interface OrderSummaryRowInput {
   boostTipUSD?: number;
   partialUSD?: number;
   paymentMethod?: string | null;
+  /** LTK only: transfer status (`Sudah Bayar` = true). Falls back to `paymentMethod`. */
+  isTransferred?: boolean | null;
+}
+
+/**
+ * LTK order transfer status: explicit `isTransferred` wins, otherwise
+ * `paymentMethod === 'Sudah Bayar'` (mirrors ltk-invoice-utils.resolveLtkRowTransferred).
+ */
+export function isLtkOrderTransferred(row: {
+  isTransferred?: boolean | null;
+  paymentMethod?: string | null;
+}): boolean {
+  if (typeof row.isTransferred === 'boolean') return row.isTransferred;
+  return (row.paymentMethod ?? '').trim().toLowerCase() === 'sudah bayar';
 }
 
 export interface InboxSummaryRowInput {
@@ -660,6 +674,17 @@ export interface AccountOrdersSummary {
   doneValueUsd: number;
   upfrontInboxUsd: number;
   upfrontInboxCount: number;
+  /** LTK: total nominal of every non-canceled LTK order (Earning, paid + unpaid). */
+  ltkOrderEarnUsd: number;
+  ltkOrderEarnCount: number;
+  /** LTK: nominal of LTK orders marked `Sudah Bayar` (Omzet). Included in realizedEarnUsd. */
+  ltkOrderPaidUsd: number;
+  ltkOrderPaidCount: number;
+  /**
+   * Target basis: realized Omzet, but LTK counted as Earning (all LTK orders, paid + unpaid).
+   * Legacy LTK Inbox months are not double-counted (max of order earning vs inbox + paid).
+   */
+  targetEarnUsd: number;
   paymentRailSplit: {
     paypalUsd: number;
     vgenPaymentsUsd: number;
@@ -715,6 +740,17 @@ export interface AutoCounterResult {
     hasLtkActivity: boolean;
   };
   weeklyRollupUsd: number;
+  /** LTK: total nominal of every non-canceled LTK order (Earning, paid + unpaid). */
+  ltkOrderEarnUsd: number;
+  ltkOrderEarnCount: number;
+  /** LTK: nominal of LTK orders marked `Sudah Bayar` (Omzet). Included in realizedEarnUsd. */
+  ltkOrderPaidUsd: number;
+  ltkOrderPaidCount: number;
+  /**
+   * Target basis: realized Omzet, but LTK counted as Earning (all LTK orders, paid + unpaid).
+   * Legacy LTK Inbox months are not double-counted (max of order earning vs inbox + paid).
+   */
+  targetEarnUsd: number;
 }
 
 /**
@@ -734,6 +770,11 @@ export interface AutoCounterResult {
  *      NEVER adds `order.realValueUSD` or `partialUsd` into `realizedEarnUsd`, `paymentRailSplit`, or `weeklyRollupUsd`.
  *      `order.boostUsd > 0` (net USD, 0 fee cut) IS included once in `realizedEarnUsd`, `weeklyRollupUsd`,
  *      and `paymentRailSplit` under that order's `paymentMethod`.
+ *    - LTK exception (Graviora, Order-Progress-only flow): every non-canceled LTK order's
+ *      `realValueUSD` counts as Earning (`ltkOrderEarnUsd`), and ONLY orders marked
+ *      `Sudah Bayar` (`isTransferred`) count as Omzet — added once to `realizedEarnUsd`,
+ *      `weeklyRollupUsd` and `paymentRailSplit.ltkExcludedUsd` (`ltkOrderPaidUsd`).
+ *      Legacy LTK Inbox `Place Order` rows still count (historical months).
  *
  * 2. FIVERR (On-Done, -20%):
  *    - `realizedEarnUsd` (+ `realizedEarnCount`), `paymentRailSplit`, and `weeklyRollupUsd` count
@@ -780,6 +821,11 @@ export function summarizeAccountOrders(
   let doneValueUsd = 0;
   let upfrontInboxUsd = 0;
   let upfrontInboxCount = 0;
+  let ltkOrderEarnUsd = 0;
+  let ltkOrderEarnCount = 0;
+  let ltkOrderPaidUsd = 0;
+  let ltkOrderPaidCount = 0;
+  let ltkInboxUsd = 0;
 
   let paypalUsd = 0;
   let vgenPaymentsUsd = 0;
@@ -899,6 +945,20 @@ export function summarizeAccountOrders(
       // Upfront platforms: Order Progress is work tracker (+ Partial & Boost)
       // NEVER add order.realValueUSD or partialUsd to realizedUsd, weeklyRollupUsd, or paymentRailSplit.
       // order.boostUsd > 0 IS treated as net USD cash-in and included once in realizedUsd, weeklyRollupUsd & paymentRailSplit.
+      // LTK exception: order nominal = Earning; only `Sudah Bayar` orders = Omzet (realized).
+      if (normalizePlatformDisplay(platform) === 'LTK') {
+        hasLtkActivity = true;
+        ltkOrderEarnUsd = roundUsd(ltkOrderEarnUsd + netVal);
+        ltkOrderEarnCount += 1;
+        if (netVal > 0 && isLtkOrderTransferred(row)) {
+          ltkOrderPaidUsd = roundUsd(ltkOrderPaidUsd + netVal);
+          ltkOrderPaidCount += 1;
+          realizedUsd = roundUsd(realizedUsd + netVal);
+          realizedEarnCount += 1;
+          weeklyRollupUsd = roundUsd(weeklyRollupUsd + netVal);
+          attributePaymentRail(row.paymentMethod, netVal, platform);
+        }
+      }
       if (partVal > 0) {
         partialUsd = roundUsd(partialUsd + partVal);
         partialCount += 1;
@@ -951,6 +1011,9 @@ export function summarizeAccountOrders(
       milestoneCount += 1;
     }
 
+    if (normalizePlatformDisplay(platform) === 'LTK') {
+      ltkInboxUsd = roundUsd(ltkInboxUsd + netVal);
+    }
     upfrontInboxUsd = roundUsd(upfrontInboxUsd + netVal);
     upfrontInboxCount += 1;
     realizedUsd = roundUsd(realizedUsd + netVal);
@@ -960,6 +1023,10 @@ export function summarizeAccountOrders(
   }
 
   const queueCount = roundIdr(wipCount + revisionCount + waitlistCount);
+  const ltkRealizedUsd = roundUsd(ltkInboxUsd + ltkOrderPaidUsd);
+  const targetEarnUsd = roundUsd(
+    realizedUsd - ltkRealizedUsd + Math.max(ltkOrderEarnUsd, ltkRealizedUsd)
+  );
   const totalRecognizedUsd = weeklyRollupUsd;
 
   let nonLtkTotalUsd = 0;
@@ -1029,6 +1096,11 @@ export function summarizeAccountOrders(
     doneValueUsd,
     upfrontInboxUsd,
     upfrontInboxCount,
+    ltkOrderEarnUsd,
+    ltkOrderEarnCount,
+    ltkOrderPaidUsd,
+    ltkOrderPaidCount,
+    targetEarnUsd,
     paymentRailSplit: {
       paypalUsd,
       vgenPaymentsUsd,
@@ -1101,6 +1173,11 @@ export function computeAutoCounter(params: {
       hasLtkActivity: s.paymentRailSplit.hasLtkActivity,
     },
     weeklyRollupUsd: s.weeklyRollupUsd,
+    ltkOrderEarnUsd: s.ltkOrderEarnUsd,
+    ltkOrderEarnCount: s.ltkOrderEarnCount,
+    ltkOrderPaidUsd: s.ltkOrderPaidUsd,
+    ltkOrderPaidCount: s.ltkOrderPaidCount,
+    targetEarnUsd: s.targetEarnUsd,
   };
 }
 

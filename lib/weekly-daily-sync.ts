@@ -63,6 +63,8 @@ export interface WeeklyAccountSyncOrderInput {
   partialUSD?: number;
   boostTipUSD?: number;
   paymentMethod?: string | null;
+  /** LTK transfer status (Sudah Bayar). */
+  isTransferred?: boolean | null;
 }
 
 export interface WeeklyAccountActivityResult {
