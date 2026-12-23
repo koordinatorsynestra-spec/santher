@@ -618,6 +618,65 @@ export function isLtkOrderTransferred(row: {
   return (row.paymentMethod ?? '').trim().toLowerCase() === 'sudah bayar';
 }
 
+const LTK_EARNING_MONTHS: Record<string, number> = {
+  januari: 1, january: 1, jan: 1,
+  februari: 2, february: 2, feb: 2,
+  maret: 3, march: 3, mar: 3,
+  april: 4, apr: 4,
+  mei: 5, may: 5,
+  juni: 6, june: 6, jun: 6,
+  juli: 7, july: 7, jul: 7,
+  agustus: 8, august: 8, agu: 8, aug: 8,
+  september: 9, sep: 9, sept: 9,
+  oktober: 10, october: 10, okt: 10, oct: 10,
+  november: 11, nov: 11,
+  desember: 12, december: 12, des: 12, dec: 12,
+};
+
+/** First period where Graviora LTK revenue is reported as Earning (all LTK orders). */
+export const GRAVIORA_LTK_EARNING_FROM_PERIOD = '2026-12';
+
+function toPeriodKey(monthLabel: string | null | undefined): string | null {
+  const clean = (monthLabel ?? '').trim();
+  if (!clean) return null;
+  const iso = /^(\d{4})-(\d{2})/.exec(clean);
+  if (iso) return `${iso[1]}-${iso[2]}`;
+  const parts = clean.toLowerCase().split(/\s+/);
+  if (parts.length >= 2) {
+    const m = LTK_EARNING_MONTHS[parts[0]];
+    const y = Number(parts[parts.length - 1]);
+    if (m && Number.isInteger(y)) return `${y}-${String(m).padStart(2, '0')}`;
+  }
+  return null;
+}
+
+/**
+ * Graviora reports LTK as Earning (all LTK orders, paid + unpaid) in Posisi Kas,
+ * Weekly & Monthly Report from period 2026-12 onward. Older periods keep Omzet.
+ * Unparseable month labels are treated as current (in scope).
+ */
+export function isGravioraLtkEarningScope(
+  studioId: string | null | undefined,
+  monthLabel?: string | null
+): boolean {
+  if ((studioId ?? '').trim().toLowerCase() !== 'graviora') return false;
+  const key = toPeriodKey(monthLabel);
+  return key === null || key >= GRAVIORA_LTK_EARNING_FROM_PERIOD;
+}
+
+/**
+ * Revenue figure for reports: Omzet (`weeklyRollupUsd`) plus unpaid LTK orders when
+ * `ltkAsEarning` (Graviora). Legacy LTK Inbox months are not double-counted.
+ */
+export function resolveReportRevenueUsd(
+  summary: Pick<AccountOrdersSummary, 'weeklyRollupUsd' | 'realizedEarnUsd' | 'targetEarnUsd'>,
+  ltkAsEarning: boolean
+): number {
+  if (!ltkAsEarning) return summary.weeklyRollupUsd;
+  const unpaidLtk = Math.max(0, roundUsd(summary.targetEarnUsd - summary.realizedEarnUsd));
+  return roundUsd(summary.weeklyRollupUsd + unpaidLtk);
+}
+
 export interface InboxSummaryRowInput {
   accountId: string;
   clientName?: string;

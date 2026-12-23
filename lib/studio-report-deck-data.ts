@@ -19,6 +19,7 @@ import {
   roundUsd,
   usdToIdr,
   type StudioReportAccountInput,
+  isGravioraLtkEarningScope,
 } from '@/lib/finance-engine';
 import {
   buildHrAvatarLookupMap,
@@ -1744,7 +1745,10 @@ export function buildStudioAccountBreakdownDeckData(
         normalizedSyncInboxes,
         normalizedSyncOrders,
         fx,
-        { knownAccountIdsLower }
+        {
+          knownAccountIdsLower,
+          ltkAsEarning: isGravioraLtkEarningScope(input.studioId, activePeriodKey),
+        }
       );
       const weekScopeKey = `W${selectedWeek}` as WeeklySyncWeekScope;
       const targetSync =
