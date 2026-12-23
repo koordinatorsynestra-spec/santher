@@ -680,6 +680,11 @@ export interface AccountOrdersSummary {
   /** LTK: nominal of LTK orders marked `Sudah Bayar` (Omzet). Included in realizedEarnUsd. */
   ltkOrderPaidUsd: number;
   ltkOrderPaidCount: number;
+  /**
+   * Target basis: realized Omzet, but LTK counted as Earning (all LTK orders, paid + unpaid).
+   * Legacy LTK Inbox months are not double-counted (max of order earning vs inbox + paid).
+   */
+  targetEarnUsd: number;
   paymentRailSplit: {
     paypalUsd: number;
     vgenPaymentsUsd: number;
@@ -741,6 +746,11 @@ export interface AutoCounterResult {
   /** LTK: nominal of LTK orders marked `Sudah Bayar` (Omzet). Included in realizedEarnUsd. */
   ltkOrderPaidUsd: number;
   ltkOrderPaidCount: number;
+  /**
+   * Target basis: realized Omzet, but LTK counted as Earning (all LTK orders, paid + unpaid).
+   * Legacy LTK Inbox months are not double-counted (max of order earning vs inbox + paid).
+   */
+  targetEarnUsd: number;
 }
 
 /**
@@ -815,6 +825,7 @@ export function summarizeAccountOrders(
   let ltkOrderEarnCount = 0;
   let ltkOrderPaidUsd = 0;
   let ltkOrderPaidCount = 0;
+  let ltkInboxUsd = 0;
 
   let paypalUsd = 0;
   let vgenPaymentsUsd = 0;
@@ -1000,6 +1011,9 @@ export function summarizeAccountOrders(
       milestoneCount += 1;
     }
 
+    if (normalizePlatformDisplay(platform) === 'LTK') {
+      ltkInboxUsd = roundUsd(ltkInboxUsd + netVal);
+    }
     upfrontInboxUsd = roundUsd(upfrontInboxUsd + netVal);
     upfrontInboxCount += 1;
     realizedUsd = roundUsd(realizedUsd + netVal);
@@ -1009,6 +1023,10 @@ export function summarizeAccountOrders(
   }
 
   const queueCount = roundIdr(wipCount + revisionCount + waitlistCount);
+  const ltkRealizedUsd = roundUsd(ltkInboxUsd + ltkOrderPaidUsd);
+  const targetEarnUsd = roundUsd(
+    realizedUsd - ltkRealizedUsd + Math.max(ltkOrderEarnUsd, ltkRealizedUsd)
+  );
   const totalRecognizedUsd = weeklyRollupUsd;
 
   let nonLtkTotalUsd = 0;
@@ -1082,6 +1100,7 @@ export function summarizeAccountOrders(
     ltkOrderEarnCount,
     ltkOrderPaidUsd,
     ltkOrderPaidCount,
+    targetEarnUsd,
     paymentRailSplit: {
       paypalUsd,
       vgenPaymentsUsd,
@@ -1158,6 +1177,7 @@ export function computeAutoCounter(params: {
     ltkOrderEarnCount: s.ltkOrderEarnCount,
     ltkOrderPaidUsd: s.ltkOrderPaidUsd,
     ltkOrderPaidCount: s.ltkOrderPaidCount,
+    targetEarnUsd: s.targetEarnUsd,
   };
 }
 

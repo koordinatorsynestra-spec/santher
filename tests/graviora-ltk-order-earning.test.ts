@@ -81,4 +81,53 @@ describe('Graviora LTK: order nominal = Earning, Sudah Bayar = Omzet', () => {
     expect(isLtkOrderTransferred({ paymentMethod: ' sudah bayar ' })).toBe(true);
     expect(isLtkOrderTransferred({ paymentMethod: 'Belum Bayar' })).toBe(false);
   });
+
+  it('targetEarnUsd: Target Bulanan uses Earning (all LTK orders) for LTK', () => {
+    const s = summarizeAccountOrders(orders, 17000, { accountId: LTK.id, accounts: [LTK] });
+    expect(s.targetEarnUsd).toBeCloseTo(148.24, 2);
+    expect(s.realizedEarnUsd).toBeCloseTo(36.47, 2);
+  });
+
+  it('targetEarnUsd: legacy LTK Inbox month is not double-counted', () => {
+    const s = summarizeAccountOrders(
+      [{ accountId: LTK.id, status: 'Done', realValueUSD: 786, paymentMethod: 'Paypal' }],
+      17000,
+      {
+        accountId: LTK.id,
+        accounts: [LTK],
+        inboxEntries: [{ accountId: LTK.id, status: 'Place Order', realValueUSD: 786 }],
+      }
+    );
+    expect(s.targetEarnUsd).toBe(786);
+  });
+
+  it('targetEarnUsd equals realized Omzet for non-LTK accounts', () => {
+    const s = summarizeAccountOrders(
+      [{ accountId: VGEN.id, status: 'Done', realValueUSD: 100, boostTipUSD: 5 }],
+      17000,
+      {
+        accountId: VGEN.id,
+        accounts: [VGEN],
+        inboxEntries: [{ accountId: VGEN.id, status: 'Place Order', realValueUSD: 90 }],
+      }
+    );
+    expect(s.targetEarnUsd).toBe(s.realizedEarnUsd);
+    expect(s.targetEarnUsd).toBe(95);
+  });
+
+  it('targetEarnUsd across LTK + VGen accounts (studio ALL view)', () => {
+    const s = summarizeAccountOrders(
+      [
+        ...orders,
+        { accountId: VGEN.id, status: 'Done', realValueUSD: 100 },
+      ],
+      17000,
+      {
+        accounts: [LTK, VGEN],
+        inboxEntries: [{ accountId: VGEN.id, status: 'Place Order', realValueUSD: 90 }],
+      }
+    );
+    expect(s.targetEarnUsd).toBeCloseTo(90 + 148.24, 2);
+    expect(s.realizedEarnUsd).toBeCloseTo(90 + 36.47, 2);
+  });
 });

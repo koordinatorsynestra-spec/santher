@@ -2946,6 +2946,7 @@ export function computeAccountOrderCounter(
   ltkOrderEarnCount: number;
   ltkOrderPaidUSD: number;
   ltkOrderPaidCount: number;
+  targetEarnUSD: number;
   paymentRailSplit: ReturnType<typeof summarizeAccountOrders>['paymentRailSplit'];
 } {
   const canonicalIdByLow = new Map<string, string>();
@@ -3028,6 +3029,7 @@ export function computeAccountOrderCounter(
     ltkOrderEarnCount: summary.ltkOrderEarnCount,
     ltkOrderPaidUSD: summary.ltkOrderPaidUsd,
     ltkOrderPaidCount: summary.ltkOrderPaidCount,
+    targetEarnUSD: summary.targetEarnUsd,
     paymentRailSplit: summary.paymentRailSplit,
   };
 }

@@ -3921,8 +3921,10 @@ export default function DailySheetAdminPage() {
     );
   }
 
+  // Graviora: Target Bulanan uses Earning (LTK = all orders, paid + unpaid).
+  const isGravioraStudio = (studioId ?? '').trim().toLowerCase() === 'graviora';
   const targetProgressPct = calculateTargetProgressPct(
-    orderCounter.earnUSD,
+    isGravioraStudio ? orderCounter.targetEarnUSD : orderCounter.earnUSD,
     resolvedDailyTarget.targetUsd
   );
 
@@ -3982,7 +3984,7 @@ export default function DailySheetAdminPage() {
                   {formatIDR(usdToIdr(orderCounter.ltkOrderEarnUSD, fxRate))}
                 </span>
                 <span className="block text-[11px] text-zinc-500 dark:text-zinc-400 tabular-nums mt-0.5">
-                  {formatUSD(orderCounter.ltkOrderEarnUSD)} · Sudah + Belum Bayar
+                  {formatUSD(orderCounter.ltkOrderEarnUSD)} · dasar Target Bulanan
                 </span>
               </div>
               <div
@@ -4001,7 +4003,7 @@ export default function DailySheetAdminPage() {
                   {formatIDR(usdToIdr(orderCounter.earnUSD, fxRate))}
                 </span>
                 <span className="block text-[11px] text-zinc-500 dark:text-zinc-400 tabular-nums mt-0.5">
-                  {formatUSD(orderCounter.earnUSD)} · masuk laporan &amp; target
+                  {formatUSD(orderCounter.earnUSD)} · masuk laporan
                 </span>
               </div>
             </>
