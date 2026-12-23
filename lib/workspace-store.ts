@@ -2942,6 +2942,10 @@ export function computeAccountOrderCounter(
   pendingFiverrCount: number;
   upfrontInboxUSD: number;
   upfrontInboxCount: number;
+  ltkOrderEarnUSD: number;
+  ltkOrderEarnCount: number;
+  ltkOrderPaidUSD: number;
+  ltkOrderPaidCount: number;
   paymentRailSplit: ReturnType<typeof summarizeAccountOrders>['paymentRailSplit'];
 } {
   const canonicalIdByLow = new Map<string, string>();
@@ -3020,6 +3024,10 @@ export function computeAccountOrderCounter(
     pendingFiverrCount: summary.pendingFiverrCount,
     upfrontInboxUSD: summary.upfrontInboxUsd,
     upfrontInboxCount: summary.upfrontInboxCount,
+    ltkOrderEarnUSD: summary.ltkOrderEarnUsd,
+    ltkOrderEarnCount: summary.ltkOrderEarnCount,
+    ltkOrderPaidUSD: summary.ltkOrderPaidUsd,
+    ltkOrderPaidCount: summary.ltkOrderPaidCount,
     paymentRailSplit: summary.paymentRailSplit,
   };
 }
