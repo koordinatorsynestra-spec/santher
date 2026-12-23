@@ -1064,6 +1064,8 @@ export default function DailySheetAdminPage() {
 
   const reportContainerRef = useRef<HTMLDivElement>(null);
   const studioId = store.activeStudio;
+  // Graviora: LTK figures shown as Earning (all LTK orders), not Omzet.
+  const isGravioraStudio = (studioId ?? '').trim().toLowerCase() === 'graviora';
   const activeMonth = store.activeMonth;
   const periodPrefix = activePeriodKey || '2026-10';
   const fxRate = resolveFxRate(store.fxRate);
@@ -2576,8 +2578,12 @@ export default function DailySheetAdminPage() {
       ).length;
       const done = accOrders.filter((o) => o.isDone || o.status === 'Done').length;
       const monthlyReportUSD = getAccountMonthlyUsd(acc);
+      // Graviora: LTK accounts contribute Earning (all orders), not Omzet.
+      const counterEarnUSD = isGravioraStudio
+        ? counter.targetEarnUSD
+        : counter.earnUSD;
       const earnUSD = safeUSD(
-        counter.earnUSD > 0 ? counter.earnUSD : monthlyReportUSD
+        counterEarnUSD > 0 ? counterEarnUSD : monthlyReportUSD
       );
       return {
         id: acc.id,
@@ -2602,7 +2608,7 @@ export default function DailySheetAdminPage() {
           totalEarn > 0 ? Math.round((item.earnUSD / totalEarn) * 1000) / 10 : 0,
       }))
       .sort((a, b) => b.earnUSD - a.earnUSD);
-  }, [visibleAccounts, orderEntries, scopedInboxEntries, fxRate]);
+  }, [visibleAccounts, orderEntries, scopedInboxEntries, fxRate, isGravioraStudio]);
 
   const pipelineStatusBreakdown = useMemo(() => {
     const wip = accountOverviewStats.reduce((s, a) => s + a.wip, 0);
@@ -3922,7 +3928,6 @@ export default function DailySheetAdminPage() {
   }
 
   // Graviora: Target Bulanan uses Earning (LTK = all orders, paid + unpaid).
-  const isGravioraStudio = (studioId ?? '').trim().toLowerCase() === 'graviora';
   const targetProgressPct = calculateTargetProgressPct(
     isGravioraStudio ? orderCounter.targetEarnUSD : orderCounter.earnUSD,
     resolvedDailyTarget.targetUsd
@@ -3944,6 +3949,15 @@ export default function DailySheetAdminPage() {
           visibleAccounts.find((a) => a.id === effectiveAccountId)?.name ??
             store.currentViewer.name
         );
+
+  // Graviora (Semua Akun / non-LTK view): LTK part of the headline = Earning (all LTK orders).
+  const showGravioraLtkEarning =
+    isGravioraStudio &&
+    !isFocusedFiverr &&
+    orderCounter.ltkOrderEarnCount > 0;
+  const primaryEarnUSD = showGravioraLtkEarning
+    ? orderCounter.targetEarnUSD
+    : orderCounter.earnUSD;
 
   const autoCounterCard = (
     <div className="sw-hero-card p-5 space-y-4 flex flex-col justify-between">
@@ -4012,18 +4026,38 @@ export default function DailySheetAdminPage() {
           <div className="rounded-xl border border-zinc-200/70 dark:border-white/[0.08] bg-white/60 dark:bg-white/[0.03] p-3.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs text-zinc-500 dark:text-zinc-400 block">
-                {isFocusedFiverr ? 'Earn (Done + Boost)' : 'Realized Earn (Inbox + Boost)'}
+                {isFocusedFiverr
+                  ? 'Earn (Done + Boost)'
+                  : showGravioraLtkEarning
+                    ? 'Earning (Inbox + Boost + Order LTK)'
+                    : 'Realized Earn (Inbox + Boost)'}
               </span>
               <span className="text-[10px] font-semibold tabular-nums text-zinc-500 dark:text-zinc-400">
-                {orderCounter.earnCount}x
+                {showGravioraLtkEarning
+                  ? Math.max(
+                      0,
+                      orderCounter.earnCount -
+                        orderCounter.ltkOrderPaidCount +
+                        orderCounter.ltkOrderEarnCount
+                    )
+                  : orderCounter.earnCount}
+                x
               </span>
             </div>
-            <span className="sw-metric text-[19px] leading-none">
-              {formatUSD(orderCounter.earnUSD)}
+            <span
+              data-testid="daily-earn-metric"
+              className="sw-metric text-[19px] leading-none"
+            >
+              {formatUSD(primaryEarnUSD)}
             </span>
             <span className="block text-[11px] text-zinc-500 dark:text-zinc-400 tabular-nums mt-0.5">
-              {formatIDR(usdToIdr(orderCounter.earnUSD, fxRate))}
+              {formatIDR(usdToIdr(primaryEarnUSD, fxRate))}
             </span>
+            {showGravioraLtkEarning && (
+              <span className="block text-[10px] font-medium text-[#4E7A56] dark:text-[#5E9E7E] tabular-nums mt-0.5">
+                Omzet (Sudah Bayar): {formatUSD(orderCounter.earnUSD)}
+              </span>
+            )}
           </div>
 
           <div className="rounded-xl border border-zinc-200/70 dark:border-white/[0.08] bg-white/60 dark:bg-white/[0.03] p-3.5">
@@ -5106,7 +5140,9 @@ export default function DailySheetAdminPage() {
                           <th className="py-2.5 px-3 text-center">Waitlist</th>
                           <th className="py-2.5 px-3 text-center">Done</th>
                           <th className="py-2.5 px-3 w-44">Pipeline Mix</th>
-                          <th className="py-2.5 px-3 text-right">Realized Earn</th>
+                          <th className="py-2.5 px-3 text-right">
+                            {isGravioraStudio ? 'Earning' : 'Realized Earn'}
+                          </th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-zinc-200/60 dark:divide-white/[0.06]">
