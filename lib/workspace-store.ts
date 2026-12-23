@@ -2334,6 +2334,29 @@ export function getStudioMonthlyUsd(record: StudioMonthlyRecord): number {
   return summarizeStudioMonthly(record.accounts, resolveFxRate(record.fxRate)).totalUsd;
 }
 
+/**
+ * Studio headline figure for the Studio Switcher.
+ * Graviora: monthly Omzet plus unpaid LTK orders, so LTK is shown as Earning
+ * (all LTK orders, paid + unpaid) — matching the Daily Sheet "Semua Akun" Earning card.
+ * Other studios: unchanged (`getStudioMonthlyUsd`).
+ */
+export function getStudioSwitcherUsd(
+  record: StudioMonthlyRecord,
+  orderEntries?: readonly OrderProgressEntry[] | null,
+  inboxEntries?: readonly InboxProgressEntry[] | null
+): number {
+  const monthlyUsd = getStudioMonthlyUsd(record);
+  const isGraviora = String(record.studioId ?? '').trim().toLowerCase() === 'graviora';
+  if (!isGraviora || !orderEntries || orderEntries.length === 0) return monthlyUsd;
+  const counter = computeAccountOrderCounter([...orderEntries], 'ALL', {
+    accounts: record.accounts,
+    inboxEntries: inboxEntries ? [...inboxEntries] : [],
+    validAccountIds: record.accounts.map((a) => a.id),
+  });
+  const unpaidLtkUsd = Math.max(0, roundUsd(counter.targetEarnUSD - counter.earnUSD));
+  return roundUsd(monthlyUsd + unpaidLtkUsd);
+}
+
 export function getStudioProjectTotals(record: StudioMonthlyRecord): {
   inProgress: number;
   inRevision: number;
