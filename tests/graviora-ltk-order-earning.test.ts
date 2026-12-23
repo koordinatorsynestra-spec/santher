@@ -130,4 +130,16 @@ describe('Graviora LTK: order nominal = Earning, Sudah Bayar = Omzet', () => {
     expect(s.targetEarnUsd).toBeCloseTo(90 + 148.24, 2);
     expect(s.realizedEarnUsd).toBeCloseTo(90 + 36.47, 2);
   });
+
+  it('Semua Akun view: per-account counter gives LTK Earning via targetEarnUSD', () => {
+    const accounts = [LTK, VGEN];
+    const all = [...orders, { accountId: VGEN.id, status: 'Done', realValueUSD: 100 }];
+    const ltk = computeAccountOrderCounter(all as never, LTK.id, { accounts });
+    const vgen = computeAccountOrderCounter(all as never, VGEN.id, { accounts });
+    expect(ltk.targetEarnUSD).toBeCloseTo(148.24, 2);
+    expect(ltk.earnUSD).toBeCloseTo(36.47, 2);
+    expect(vgen.targetEarnUSD).toBe(vgen.earnUSD);
+    const studio = computeAccountOrderCounter(all as never, 'ALL', { accounts });
+    expect(studio.targetEarnUSD).toBeCloseTo(148.24, 2);
+  });
 });
