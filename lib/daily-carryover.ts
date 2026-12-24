@@ -102,6 +102,11 @@ export interface EmbeddedOrderMeta {
   realIdr?: number;
   partialIdr?: number;
   isTransferred?: boolean;
+  /**
+   * LTK carry-over: the row was already `Sudah Bayar` when it was carried into the new
+   * month, so its payment was already counted as Omzet in the origin month.
+   */
+  carriedPaid?: boolean;
 }
 
 /**
@@ -145,6 +150,9 @@ export function encodeOrderNotesWithMeta(
   if (typeof meta?.isTransferred === 'boolean') {
     compactMeta.tr = meta.isTransferred;
   }
+  if (meta?.carriedPaid === true) {
+    compactMeta.cp = true;
+  }
   const hasMeta = Object.keys(compactMeta).length > 0;
   if (!stripped && !hasMeta) return null;
   if (!hasMeta) return stripped;
@@ -177,6 +185,7 @@ type OrderMetaPayload = {
   ri?: number;
   pi?: number;
   tr?: boolean;
+  cp?: boolean;
 };
 
 export function decodeOrderNotesMeta(
@@ -228,6 +237,7 @@ export function decodeOrderNotesMeta(
         ? { partialIdr: Math.round(parsed.pi) }
         : {}),
       ...(typeof parsed.tr === 'boolean' ? { isTransferred: parsed.tr } : {}),
+      ...(parsed.cp === true ? { carriedPaid: true } : {}),
     },
   };
 }
@@ -423,9 +433,14 @@ export function buildCarryOverOrderRows(
         ? { isTransferred: resolvedIsTransferred }
         : {}),
     };
+    const isLtkRow = (row.platform ?? '').trim().toLowerCase().includes('ltk');
+    // LTK: remember that the row was already paid before the move, so the new month
+    // does not count that payment as Omzet a second time.
+    if (isLtkRow && (resolvedIsTransferred === true || decoded.meta.carriedPaid === true)) {
+      mergedMeta.carriedPaid = true;
+    }
     const taggedNotes =
       encodeOrderNotesWithMeta(baseTaggedNotes, mergedMeta) ?? baseTaggedNotes;
-    const isLtkRow = (row.platform ?? '').trim().toLowerCase().includes('ltk');
     const resolvedPaymentMethod =
       isLtkRow && resolvedIsTransferred !== undefined
         ? resolvedIsTransferred

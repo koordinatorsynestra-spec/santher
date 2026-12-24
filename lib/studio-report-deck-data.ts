@@ -191,6 +191,8 @@ export interface StudioDeckOrderEntryInput {
   boostTipUSD?: number;
   paymentMethod?: string | null;
   isTransferred?: boolean | null;
+  notes?: string | null;
+  carriedPaid?: boolean | null;
   week?: number | string | null;
   orderInDate?: string | null;
   doneDate?: string | null;
@@ -1656,6 +1658,8 @@ export function buildStudioAccountBreakdownDeckData(
         boostTipUSD: ord.boostTipUSD,
         paymentMethod: ord.paymentMethod,
         isTransferred: ord.isTransferred,
+        notes: ord.notes,
+        carriedPaid: ord.carriedPaid,
       }))
     : [];
 
