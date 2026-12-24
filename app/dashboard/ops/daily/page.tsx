@@ -2395,10 +2395,20 @@ export default function DailySheetAdminPage() {
   }, [filteredOrders, fxRate]);
 
   // Graviora LTK card: IDR-first (sum of Real (Rp) as typed); USD derived from that total.
-  const ltkIdrTotals = useMemo(
-    () => summarizeLtkOrdersIdr(filteredOrders, fxRate),
-    [filteredOrders, fxRate]
-  );
+  // Only LTK accounts' orders (Semua Akun view also contains non-LTK orders).
+  const ltkIdrTotals = useMemo(() => {
+    const ltkIdsLower = new Set(
+      visibleAccounts
+        .filter((a) => isLtkAccount(a))
+        .map((a) => a.id.trim().toLowerCase())
+    );
+    return summarizeLtkOrdersIdr(
+      filteredOrders.filter((o) =>
+        ltkIdsLower.has((o.accountId ?? '').trim().toLowerCase())
+      ),
+      fxRate
+    );
+  }, [filteredOrders, fxRate, visibleAccounts]);
 
   const displayedOrders = useMemo(() => {
     if (!isFocusedLtk || ltkOrderPaymentFilter === 'all') return filteredOrders;
@@ -2586,9 +2596,21 @@ export default function DailySheetAdminPage() {
       const done = accOrders.filter((o) => o.isDone || o.status === 'Done').length;
       const monthlyReportUSD = getAccountMonthlyUsd(acc);
       // Graviora: LTK accounts contribute Earning (all orders), not Omzet.
-      const counterEarnUSD = isGravioraStudio
-        ? counter.targetEarnUSD
-        : counter.earnUSD;
+      // Graviora LTK accounts: IDR-first Earning (exact Real (Rp) sum), USD from Rupiah.
+      const ltkAccIdr =
+        isGravioraStudio && isLtkAccount(acc)
+          ? summarizeLtkOrdersIdr(accOrders, fxRate).earningIdr +
+            usdToIdr(
+              Math.max(0, roundUsd(counter.targetEarnUSD - counter.ltkOrderEarnUSD)),
+              fxRate
+            )
+          : null;
+      const counterEarnUSD =
+        ltkAccIdr !== null
+          ? convertIdrToUsdExact(ltkAccIdr, fxRate)
+          : isGravioraStudio
+            ? counter.targetEarnUSD
+            : counter.earnUSD;
       const earnUSD = safeUSD(
         counterEarnUSD > 0 ? counterEarnUSD : monthlyReportUSD
       );
@@ -2597,7 +2619,8 @@ export default function DailySheetAdminPage() {
         accountName: cleanAccountName(acc.name),
         platform: normalizePlatformDisplay(acc.platform),
         earnUSD,
-        earnIDR: usdToIdr(earnUSD, fxRate),
+        earnIDR:
+          ltkAccIdr !== null && counterEarnUSD > 0 ? ltkAccIdr : usdToIdr(earnUSD, fxRate),
         wip,
         revision,
         waitlist,
@@ -3952,7 +3975,8 @@ export default function DailySheetAdminPage() {
 
   // Graviora: Target Bulanan uses Earning (LTK = all orders, paid + unpaid).
   const targetProgressPct = calculateTargetProgressPct(
-    isGravioraLtkFocus
+    isGravioraLtkFocus ||
+      (isGravioraStudio && !isFocusedFiverr && orderCounter.ltkOrderEarnCount > 0)
       ? ltkEarningUsd
       : isGravioraStudio
         ? orderCounter.targetEarnUSD
@@ -3982,9 +4006,11 @@ export default function DailySheetAdminPage() {
     isGravioraStudio &&
     !isFocusedFiverr &&
     orderCounter.ltkOrderEarnCount > 0;
-  const primaryEarnUSD = showGravioraLtkEarning
-    ? orderCounter.targetEarnUSD
-    : orderCounter.earnUSD;
+  // Graviora Semua Akun: same IDR-first figure as the per-account LTK cards.
+  const primaryEarnUSD = showGravioraLtkEarning ? ltkEarningUsd : orderCounter.earnUSD;
+  const primaryEarnIDR = showGravioraLtkEarning
+    ? ltkEarningIdr
+    : usdToIdr(orderCounter.earnUSD, fxRate);
 
   const autoCounterCard = (
     <div className="sw-hero-card p-5 space-y-4 flex flex-col justify-between">
@@ -4078,11 +4104,11 @@ export default function DailySheetAdminPage() {
               {formatUSD(primaryEarnUSD)}
             </span>
             <span className="block text-[11px] text-zinc-500 dark:text-zinc-400 tabular-nums mt-0.5">
-              {formatIDR(usdToIdr(primaryEarnUSD, fxRate))}
+              {formatIDR(primaryEarnIDR)}
             </span>
             {showGravioraLtkEarning && (
               <span className="block text-[10px] font-medium text-[#4E7A56] dark:text-[#5E9E7E] tabular-nums mt-0.5">
-                Omzet (Sudah Bayar): {formatUSD(orderCounter.earnUSD)}
+                Omzet (Sudah Bayar): {formatUSD(ltkOmzetUsd)} · {formatIDR(ltkOmzetIdr)}
               </span>
             )}
           </div>
