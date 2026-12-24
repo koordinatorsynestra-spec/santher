@@ -1015,11 +1015,30 @@ export default function PayslipGeneratorPage() {
     }) ?? activeStudioId;
   const invoiceLogoUrl = getStudioLogoUrl(invoiceLogoStudio, store.studioProfiles);
   const invoiceLogoSurface = getStudioLogoSurface(invoiceLogoStudio);
-  const invoiceStudioProfile = store.studioProfiles?.[activeStudioId];
+  // Studio name/niche follow the invoice brand (Synestra for Graviora LTK - Admin 1).
+  const invoiceStudioProfile = store.studioProfiles?.[invoiceLogoStudio];
   const invoiceStudioNiche =
     invoiceStudioProfile?.niche ||
-    STUDIO_ROSTERS[activeStudioId]?.niche ||
+    STUDIO_ROSTERS[invoiceLogoStudio]?.niche ||
     'SANTHER UNIT';
+  // Default sender name/email follow the brand; a custom-typed sender is kept as-is.
+  const defaultSenderEmailFor = (studio: string) =>
+    `billing@${studio.toLowerCase().replace(/[^a-z0-9]+/g, '')}.santer.local`;
+  const isDefaultSenderStudio = (raw: string) => {
+    const clean = raw.trim().toLowerCase();
+    const st = activeStudioId.toLowerCase();
+    return clean === '' || clean === st || clean === `${st} studio`;
+  };
+  const invoiceSenderStudioDisplay =
+    invoiceLogoStudio !== activeStudioId && isDefaultSenderStudio(invoice.senderStudio)
+      ? `${invoiceLogoStudio} Studio`
+      : invoice.senderStudio;
+  const invoiceSenderEmailDisplay =
+    invoiceLogoStudio !== activeStudioId &&
+    (invoice.senderEmail.trim() === '' ||
+      invoice.senderEmail.trim().toLowerCase() === defaultSenderEmailFor(activeStudioId))
+      ? defaultSenderEmailFor(invoiceLogoStudio)
+      : invoice.senderEmail;
 
   const ffTeamPayrollPresets = useMemo(
     () =>
@@ -1983,7 +2002,7 @@ export default function PayslipGeneratorPage() {
       ];
       const rows = invoice.items.map((item) => [
         `"${invoice.invoiceNumber}"`,
-        `"${invoice.senderStudio}"`,
+        `"${invoiceSenderStudioDisplay}"`,
         `"${invoice.recipientCustom}"`,
         `"${invoice.invoiceDate}"`,
         `"${invoice.dueDate}"`,
@@ -2019,6 +2038,7 @@ export default function PayslipGeneratorPage() {
     totalDeductions,
     netPay,
     invoice,
+    invoiceSenderStudioDisplay,
   ]);
 
   const handleDownloadPNG = useCallback(async () => {
@@ -3038,7 +3058,7 @@ export default function PayslipGeneratorPage() {
                             </span>
                             <div className="min-w-0">
                               <p className="text-[11px] font-bold tracking-[0.14em] uppercase text-slate-900">
-                                {activeStudioId.toUpperCase()} STUDIO
+                                {invoiceLogoStudio.toUpperCase()} STUDIO
                               </p>
                               <p className="text-[10px] font-semibold tracking-[0.1em] uppercase truncate max-w-[230px] text-[#7E5A79]">
                                 {invoiceStudioNiche}
@@ -3060,9 +3080,9 @@ export default function PayslipGeneratorPage() {
 
                       <div className="text-right text-xs">
                         <p className="font-semibold text-slate-900">
-                          {invoice.senderStudio}
+                          {invoiceSenderStudioDisplay}
                         </p>
-                        <p className="text-slate-500">{invoice.senderEmail}</p>
+                        <p className="text-slate-500">{invoiceSenderEmailDisplay}</p>
                         <p className="mt-2 font-sans tracking-tight text-[11px] text-slate-400">
                           {invoice.projectName}
                         </p>
