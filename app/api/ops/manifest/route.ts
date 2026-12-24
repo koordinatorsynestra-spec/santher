@@ -1,3 +1,4 @@
+import { canFillStudioRenstraManifest } from '@/lib/monthly-gate';
 import { NextResponse, type NextRequest } from 'next/server';
 import {
   readPeriodLockStatus,
@@ -184,6 +185,17 @@ export async function PUT(request: NextRequest) {
           ok: false,
           error:
             'Akses ditolak. Hanya Tier 1–3 studio terkait yang dapat mengirim Manifest.',
+        },
+        { status: 403 }
+      );
+    }
+
+    if (!canFillStudioRenstraManifest(auth.callerProfile, canonicalSlug)) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            'Akses ditolak. Manifestasi Graviora hanya dapat diisi oleh Fendi Ardha atau Bahar Sukoco.',
         },
         { status: 403 }
       );

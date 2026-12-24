@@ -1,5 +1,7 @@
 'use client';
 
+import { canFillStudioRenstraManifest } from '@/lib/monthly-gate';
+
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   createEmptyRenstraByStudioMap,
@@ -114,13 +116,19 @@ export default function RenstraPage() {
       currentRenstraPeriodKey === renstraEarlyOpenPeriodKey &&
       !monthlyPeriods.some((p) => p.period_key === currentRenstraPeriodKey)
   );
-  const canEditBoard = canEditRenstraForPeriod(
-    currentRenstraPeriodKey,
-    monthlyPeriods,
-    viewerTier,
-    undefined,
-    renstraEarlyOpenPeriodKey ? [renstraEarlyOpenPeriodKey] : []
-  );
+  const canEditBoard =
+    canEditRenstraForPeriod(
+      currentRenstraPeriodKey,
+      monthlyPeriods,
+      viewerTier,
+      undefined,
+      renstraEarlyOpenPeriodKey ? [renstraEarlyOpenPeriodKey] : []
+    ) &&
+    // Graviora: only Fendi Ardha / Bahar Sukoco (or Tier 1) may fill the Renstra.
+    canFillStudioRenstraManifest(
+      { full_name: store.currentViewer.name, tier: viewerTier },
+      selectedStudio
+    );
 
   // Ensure active period's Renstra rows are always freshly loaded from Supabase when opening or switching months
   const [loadedRenstraPeriodKey, setLoadedRenstraPeriodKey] = useState<string>('');

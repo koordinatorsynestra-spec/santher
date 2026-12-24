@@ -1,5 +1,7 @@
 'use client';
 
+import { canFillStudioRenstraManifest } from '@/lib/monthly-gate';
+
 import Link from 'next/link';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -84,6 +86,11 @@ export default function ManifestPage() {
   const studioId: StudioId = scopedStudios.includes(store.activeStudio)
     ? store.activeStudio
     : (scopedStudios[0] ?? store.activeStudio);
+  // Graviora: only Fendi Ardha / Bahar Sukoco (or Tier 1) may fill the Manifestasi.
+  const canFillThisStudio = canFillStudioRenstraManifest(
+    { full_name: store.currentViewer.name, tier: viewerTier },
+    studioId
+  );
   const activeMonth = store.activeMonth;
 
   // Server-hydrated manifests map keyed by getManifestSubmissionKey(studioId, activeMonth)
@@ -237,7 +244,8 @@ export default function ManifestPage() {
   const submittedCount = compiledSubmissions.length;
   const totalScopedCount = complianceList.length;
 
-  const canSubmit = canEditManifest && manifestText.trim().length > 0;
+  const canSubmit =
+    canEditManifest && canFillThisStudio && manifestText.trim().length > 0;
 
   const persistManifestPut = useCallback(
     async (targetStudio: StudioId, content: string) => {
