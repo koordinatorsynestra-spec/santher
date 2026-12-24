@@ -30,10 +30,12 @@ const orders = [
 ] as never;
 
 describe('getStudioSwitcherUsd', () => {
-  it('Graviora: adds unpaid LTK orders so LTK shows as Earning', () => {
+  it('Graviora: shows LTK as Earning (all LTK orders)', () => {
     const r = rec('Graviora');
     const base = getStudioMonthlyUsd(r);
-    expect(getStudioSwitcherUsd(r, orders, [])).toBeCloseTo(base + 67.65 + 44.12, 2);
+    expect(base).toBe(0);
+    // live Daily Earning: paid 26.47 + unpaid 67.65 + 44.12
+    expect(getStudioSwitcherUsd(r, orders, [])).toBeCloseTo(26.47 + 67.65 + 44.12, 2);
   });
 
   it('Graviora without loaded orders falls back to monthly Omzet', () => {

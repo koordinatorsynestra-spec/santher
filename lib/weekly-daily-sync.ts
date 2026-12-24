@@ -11,6 +11,7 @@ import {
   normalizePlatformDisplay,
   resolveFxRate,
   roundUsd,
+  resolveReportRevenueUsd,
   summarizeAccountOrders,
   usdToIdr,
   type AccountOrdersSummary,
@@ -397,7 +398,11 @@ export function computeWeeklyAccountActivityFromDaily(
   orderEntries: readonly WeeklyAccountSyncOrderInput[],
   selectedWeek: WeeklySyncScope = 'ALL',
   fxRate: number = DEFAULT_FX_RATE,
-  options?: { knownAccountIdsLower?: ReadonlySet<string> }
+  options?: {
+    knownAccountIdsLower?: ReadonlySet<string>;
+    /** Graviora: report LTK as Earning (all LTK orders, paid + unpaid). */
+    ltkAsEarning?: boolean;
+  }
 ): WeeklyAccountActivityResult {
   const fx = resolveFxRate(fxRate);
   const targetWeekNum =
@@ -575,7 +580,9 @@ export function computeWeeklyAccountActivityFromDaily(
     ? fullOrderSummary.pendingFiverrUsd
     : activeOrderPartialUsd;
   const queueCount = inProgress + inRevision + waitlist;
-  const realEarnUsd = weekRealSummary.realizedEarnUsd;
+  const realEarnUsd = options?.ltkAsEarning
+    ? resolveReportRevenueUsd(weekRealSummary, true)
+    : weekRealSummary.realizedEarnUsd;
   const projectedTotalUsd = roundUsd(realEarnUsd + potentialQueueUsd);
 
   return {
@@ -644,7 +651,11 @@ export function computeMonthlyAccountActivityFromDaily(
   inboxEntries: readonly WeeklyAccountSyncInboxInput[],
   orderEntries: readonly WeeklyAccountSyncOrderInput[],
   fxRate: number = DEFAULT_FX_RATE,
-  options?: { knownAccountIdsLower?: ReadonlySet<string> }
+  options?: {
+    knownAccountIdsLower?: ReadonlySet<string>;
+    /** Graviora: report LTK as Earning (all LTK orders, paid + unpaid). */
+    ltkAsEarning?: boolean;
+  }
 ): MonthlyAccountActivityResult {
   const all = computeWeeklyAccountActivityFromDaily(
     account,

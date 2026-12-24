@@ -85,6 +85,7 @@ import {
   resolveFxRate,
   roundUsd,
   usdToIdr,
+  isGravioraLtkEarningScope,
 } from '@/lib/finance-engine';
 import {
   groupAdminTargetsByPerson,
@@ -177,6 +178,8 @@ export default function MonthlyReportPage() {
 
   const studioId = store.activeStudio;
   const activeMonth = store.activeMonth;
+  // Graviora (>= 2026-12): LTK reported as Earning (all LTK orders).
+  const ltkAsEarning = isGravioraLtkEarningScope(studioId, activeMonth);
   const fxRate = resolveFxRate(store.fxRate);
   const record = getSafeStudioMonthlyRecord(store, activeMonth, studioId);
 
@@ -348,12 +351,13 @@ export default function MonthlyReportPage() {
           { id: acc.id, name: acc.name, platform: acc.platform },
           studioInboxEntries,
           studioOrderEntries,
-          fxRate
+          fxRate,
+          { ltkAsEarning }
         )
       );
     }
     return map;
-  }, [baseResolvedAccounts, studioInboxEntries, studioOrderEntries, fxRate]);
+  }, [baseResolvedAccounts, studioInboxEntries, studioOrderEntries, fxRate, ltkAsEarning]);
 
   const useLiveSyncedWeeks =
     activePeriodStatus !== 'LOCKED' ||
@@ -797,12 +801,14 @@ export default function MonthlyReportPage() {
             },
             studioInboxEntries,
             studioOrderEntries,
-            fxRate
+            fxRate,
+            { ltkAsEarning }
           ))
         : null,
     [
       focusedAccount,
       monthlyActivityByAccountId,
+      ltkAsEarning,
       studioInboxEntries,
       studioOrderEntries,
       fxRate,

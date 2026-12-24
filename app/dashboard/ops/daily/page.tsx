@@ -3998,7 +3998,7 @@ export default function DailySheetAdminPage() {
                   {formatIDR(usdToIdr(orderCounter.ltkOrderEarnUSD, fxRate))}
                 </span>
                 <span className="block text-[11px] text-zinc-500 dark:text-zinc-400 tabular-nums mt-0.5">
-                  {formatUSD(orderCounter.ltkOrderEarnUSD)} · dasar Target Bulanan
+                  {formatUSD(orderCounter.ltkOrderEarnUSD)} · dasar target &amp; laporan
                 </span>
               </div>
               <div
@@ -4017,7 +4017,7 @@ export default function DailySheetAdminPage() {
                   {formatIDR(usdToIdr(orderCounter.earnUSD, fxRate))}
                 </span>
                 <span className="block text-[11px] text-zinc-500 dark:text-zinc-400 tabular-nums mt-0.5">
-                  {formatUSD(orderCounter.earnUSD)} · masuk laporan
+                  {formatUSD(orderCounter.earnUSD)} · uang sudah masuk
                 </span>
               </div>
             </>

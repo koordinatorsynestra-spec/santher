@@ -43,6 +43,7 @@ import {
   roundIdr,
   roundUsd,
   usdToIdr,
+  isGravioraLtkEarningScope,
 } from '@/lib/finance-engine';
 import {
   groupAdminTargetsByPerson,
@@ -346,6 +347,8 @@ export default function WeeklyReportPage() {
 
   const studioId = store.activeStudio;
   const activeMonth = store.activeMonth;
+  // Graviora (>= 2026-12): LTK reported as Earning (all LTK orders).
+  const ltkAsEarning = isGravioraLtkEarningScope(studioId, activeMonth);
   const activeWeek = store.activeWeek;
   const fxRate = store.fxRate;
   const record = getSafeStudioMonthlyRecord(store, activeMonth, studioId);
@@ -800,7 +803,7 @@ export default function WeeklyReportPage() {
           studioInboxEntries,
           studioOrderEntries,
           fxRate,
-          { knownAccountIdsLower }
+          { knownAccountIdsLower, ltkAsEarning }
         )
       );
     }
@@ -811,6 +814,7 @@ export default function WeeklyReportPage() {
     studioOrderEntries,
     fxRate,
     knownAccountIdsLower,
+    ltkAsEarning,
   ]);
 
   const hasAnyDailyRowsInStudio =

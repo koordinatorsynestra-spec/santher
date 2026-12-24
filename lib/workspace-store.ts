@@ -159,6 +159,8 @@ import {
   roundUsd,
   summarizeAccountMonthly,
   summarizeAccountOrders,
+  resolveReportRevenueUsd,
+  isGravioraLtkEarningScope,
   summarizeStudioLedgerWeek,
   summarizeStudioMonthly,
   usdToIdr,
@@ -2336,8 +2338,8 @@ export function getStudioMonthlyUsd(record: StudioMonthlyRecord): number {
 
 /**
  * Studio headline figure for the Studio Switcher.
- * Graviora: monthly Omzet plus unpaid LTK orders, so LTK is shown as Earning
- * (all LTK orders, paid + unpaid) — matching the Daily Sheet "Semua Akun" Earning card.
+ * Graviora (>= 2026-12): LTK shown as Earning (all LTK orders, paid + unpaid),
+ * matching the Daily Sheet "Semua Akun" Earning card and the weekly ledger.
  * Other studios: unchanged (`getStudioMonthlyUsd`).
  */
 export function getStudioSwitcherUsd(
@@ -2346,15 +2348,21 @@ export function getStudioSwitcherUsd(
   inboxEntries?: readonly InboxProgressEntry[] | null
 ): number {
   const monthlyUsd = getStudioMonthlyUsd(record);
-  const isGraviora = String(record.studioId ?? '').trim().toLowerCase() === 'graviora';
-  if (!isGraviora || !orderEntries || orderEntries.length === 0) return monthlyUsd;
+  if (
+    !isGravioraLtkEarningScope(record.studioId, record.month) ||
+    !orderEntries ||
+    orderEntries.length === 0
+  ) {
+    return monthlyUsd;
+  }
+  // Live Daily figure (same as the Daily "Semua Akun" Earning card); never below the
+  // stored ledger, which already reports Graviora LTK as Earning after sync.
   const counter = computeAccountOrderCounter([...orderEntries], 'ALL', {
     accounts: record.accounts,
     inboxEntries: inboxEntries ? [...inboxEntries] : [],
     validAccountIds: record.accounts.map((a) => a.id),
   });
-  const unpaidLtkUsd = Math.max(0, roundUsd(counter.targetEarnUSD - counter.earnUSD));
-  return roundUsd(monthlyUsd + unpaidLtkUsd);
+  return roundUsd(Math.max(monthlyUsd, counter.targetEarnUSD));
 }
 
 export function getStudioProjectTotals(record: StudioMonthlyRecord): {
@@ -3514,7 +3522,14 @@ export function computeZeroRefPerformance(params: {
       const accObj = record.accounts.find(
         (a) => a.id.trim().toLowerCase() === accIdLow
       );
-      const reportMonthlyUSD = accObj ? getAccountMonthlyUsd(accObj) : 0;
+      // Bonus & Komisi stay on Omzet: strip unpaid LTK orders that Graviora
+      // reports as Earning in the weekly ledger (w1–w4).
+      const unpaidLtkUSD = isGravioraLtkEarningScope(record.studioId, record.month)
+        ? Math.max(0, safeUSD(orderStats.targetEarnUSD - orderStats.earnUSD))
+        : 0;
+      const reportMonthlyUSD = accObj
+        ? Math.max(0, safeUSD(getAccountMonthlyUsd(accObj) - unpaidLtkUSD))
+        : 0;
       revenueUSD = safeUSD(
         revenueUSD + Math.max(reportMonthlyUSD, orderStats.earnUSD)
       );
@@ -3648,6 +3663,7 @@ export function syncOrderAndInboxToStudioRecord(
   inboxEntries: InboxProgressEntry[]
 ): StudioMonthlyRecord {
   const fx = resolveFxRate(record.fxRate);
+  const ltkAsEarning = isGravioraLtkEarningScope(record.studioId, record.month);
   const nextAccounts = record.accounts.map((acc) => {
     const accIdLow = acc.id.trim().toLowerCase();
     const accOrders = orderEntries
@@ -3673,11 +3689,16 @@ export function syncOrderAndInboxToStudioRecord(
           }) === wk
       );
       if (weekOrders.length === 0 && weekInboxes.length === 0) return 0;
-      return summarizeAccountOrders(weekOrders, fx, {
-        accountId: acc.id,
-        accounts: record.accounts,
-        inboxEntries: weekInboxes,
-      }).weeklyRollupUsd;
+      // Graviora (>= 2026-12): LTK reported as Earning (all LTK orders) in Posisi Kas,
+      // Weekly & Monthly Report. Other studios / older periods: Omzet.
+      return resolveReportRevenueUsd(
+        summarizeAccountOrders(weekOrders, fx, {
+          accountId: acc.id,
+          accounts: record.accounts,
+          inboxEntries: weekInboxes,
+        }),
+        ltkAsEarning
+      );
     };
 
     const w1 = calcWeekUsd(1);
