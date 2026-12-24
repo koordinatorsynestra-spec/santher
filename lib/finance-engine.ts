@@ -633,6 +633,41 @@ const LTK_EARNING_MONTHS: Record<string, number> = {
   desember: 12, december: 12, des: 12, dec: 12,
 };
 
+/**
+ * IDR-first LTK totals (exact Rupiah as typed in Order Progress, `realIdr`), excluding
+ * canceled/refunded rows. USD is derived from the IDR total (`convertIdrToUsdExact`),
+ * so the Rupiah figure always equals the sum of the rows' Real (Rp).
+ */
+export function summarizeLtkOrdersIdr(
+  orders: ReadonlyArray<{
+    status?: string | null;
+    realIdr?: number | null;
+    realValueUSD?: number | null;
+    isTransferred?: boolean | null;
+    paymentMethod?: string | null;
+  }>,
+  fxRate: number = DEFAULT_FX_RATE
+): { earningIdr: number; earningUsd: number; paidIdr: number; paidUsd: number } {
+  const fx = resolveFxRate(fxRate);
+  let earningIdr = 0;
+  let paidIdr = 0;
+  for (const ord of orders) {
+    if (isCanceledOrRefundedStatus(ord.status)) continue;
+    const idr =
+      typeof ord.realIdr === 'number' && ord.realIdr > 0
+        ? Math.round(ord.realIdr)
+        : usdToIdr(Math.max(0, Number(ord.realValueUSD) || 0), fx);
+    earningIdr += idr;
+    if (isLtkOrderTransferred(ord)) paidIdr += idr;
+  }
+  return {
+    earningIdr,
+    earningUsd: convertIdrToUsdExact(earningIdr, fx),
+    paidIdr,
+    paidUsd: convertIdrToUsdExact(paidIdr, fx),
+  };
+}
+
 /** First period where Graviora LTK revenue is reported as Earning (all LTK orders). */
 export const GRAVIORA_LTK_EARNING_FROM_PERIOD = '2026-12';
 
