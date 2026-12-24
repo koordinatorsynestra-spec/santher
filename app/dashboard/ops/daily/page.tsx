@@ -74,6 +74,7 @@ import {
   calculateOvertimeTotal,
   calculateTargetProgressPct,
   convertIdrToUsdExact,
+  summarizeLtkOrdersIdr,
   getDefaultPaymentRailForPlatform,
   getPaymentRailOptionsForPlatform,
   getPlatformFeeSpec,
@@ -2393,6 +2394,12 @@ export default function DailySheetAdminPage() {
     };
   }, [filteredOrders, fxRate]);
 
+  // Graviora LTK card: IDR-first (sum of Real (Rp) as typed); USD derived from that total.
+  const ltkIdrTotals = useMemo(
+    () => summarizeLtkOrdersIdr(filteredOrders, fxRate),
+    [filteredOrders, fxRate]
+  );
+
   const displayedOrders = useMemo(() => {
     if (!isFocusedLtk || ltkOrderPaymentFilter === 'all') return filteredOrders;
     return filteredOrders.filter((ord) => {
@@ -3927,9 +3934,29 @@ export default function DailySheetAdminPage() {
     );
   }
 
+  // Graviora LTK focus: Earning/Omzet in exact Rupiah (+ any boost / legacy inbox extras).
+  const ltkEarningIdr =
+    ltkIdrTotals.earningIdr +
+    usdToIdr(
+      Math.max(0, roundUsd(orderCounter.targetEarnUSD - orderCounter.ltkOrderEarnUSD)),
+      fxRate
+    );
+  const ltkEarningUsd = convertIdrToUsdExact(ltkEarningIdr, fxRate);
+  const ltkOmzetIdr =
+    ltkIdrTotals.paidIdr +
+    usdToIdr(
+      Math.max(0, roundUsd(orderCounter.earnUSD - orderCounter.ltkOrderPaidUSD)),
+      fxRate
+    );
+  const ltkOmzetUsd = convertIdrToUsdExact(ltkOmzetIdr, fxRate);
+
   // Graviora: Target Bulanan uses Earning (LTK = all orders, paid + unpaid).
   const targetProgressPct = calculateTargetProgressPct(
-    isGravioraStudio ? orderCounter.targetEarnUSD : orderCounter.earnUSD,
+    isGravioraLtkFocus
+      ? ltkEarningUsd
+      : isGravioraStudio
+        ? orderCounter.targetEarnUSD
+        : orderCounter.earnUSD,
     resolvedDailyTarget.targetUsd
   );
 
@@ -3995,10 +4022,10 @@ export default function DailySheetAdminPage() {
                   </span>
                 </div>
                 <span className="sw-metric text-[19px] leading-none">
-                  {formatIDR(usdToIdr(orderCounter.ltkOrderEarnUSD, fxRate))}
+                  {formatIDR(ltkEarningIdr)}
                 </span>
                 <span className="block text-[11px] text-zinc-500 dark:text-zinc-400 tabular-nums mt-0.5">
-                  {formatUSD(orderCounter.ltkOrderEarnUSD)} · dasar target &amp; laporan
+                  {formatUSD(ltkEarningUsd)} · dasar target &amp; laporan
                 </span>
               </div>
               <div
@@ -4014,10 +4041,10 @@ export default function DailySheetAdminPage() {
                   </span>
                 </div>
                 <span className="sw-metric text-[19px] leading-none">
-                  {formatIDR(usdToIdr(orderCounter.earnUSD, fxRate))}
+                  {formatIDR(ltkOmzetIdr)}
                 </span>
                 <span className="block text-[11px] text-zinc-500 dark:text-zinc-400 tabular-nums mt-0.5">
-                  {formatUSD(orderCounter.earnUSD)} · uang sudah masuk
+                  {formatUSD(ltkOmzetUsd)} · uang sudah masuk
                 </span>
               </div>
             </>
