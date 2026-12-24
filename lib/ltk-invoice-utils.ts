@@ -557,3 +557,20 @@ export function isTier4InvoiceOnlyMode(
   if (!viewer) return false;
   return getEffectiveViewerTier(viewer) === 4 && !viewerHasFinanceAccess(viewer);
 }
+
+/**
+ * Invoice logo override for LTK invoices.
+ * Graviora LTK - Admin 1 (`acc-graviora-ltk`) bills under the Synestra Studio logo.
+ * Returns the studio whose logo to use, or `null` to keep the active studio's logo.
+ */
+export function resolveLtkInvoiceLogoStudio(
+  studioId: string | null | undefined,
+  account: { id?: string | null; name?: string | null } | null | undefined
+): 'Synestra' | null {
+  if ((studioId ?? '').trim().toLowerCase() !== 'graviora' || !account) return null;
+  const id = (account.id ?? '').trim().toLowerCase();
+  const name = (account.name ?? '').trim().toLowerCase();
+  if (id === 'acc-graviora-ltk') return 'Synestra';
+  if (/\bltk\b/.test(name) && /\badmin\s*1\b/.test(name)) return 'Synestra';
+  return null;
+}

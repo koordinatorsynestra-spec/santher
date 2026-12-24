@@ -47,6 +47,7 @@ import {
   convertInvoiceUnitPrice,
   getViewerAccessibleLtkAccounts,
   isTier4InvoiceOnlyMode,
+  resolveLtkInvoiceLogoStudio,
   resolveLtkRowTransferred,
   type LtkDailyRowInput,
 } from '@/lib/ltk-invoice-utils';
@@ -483,6 +484,9 @@ interface StudioInvoiceState {
   bankAccountHolder: string;
   notes: string;
   items: InvoiceLineItem[];
+  /** LTK source account (for per-account invoice branding, e.g. Graviora LTK - Admin 1 → Synestra logo). */
+  ltkAccountId?: string;
+  ltkAccountName?: string;
 }
 
 const DEFAULT_DATA: PayslipData = {
@@ -830,6 +834,8 @@ export default function PayslipGeneratorPage() {
           qty: Math.max(1, Number(it.qty) || 1),
           unitPrice: Number(it.unitPrice) || 0,
         })),
+        ltkAccountId: parsed.accountId || undefined,
+        ltkAccountName: parsed.accountName || undefined,
       };
       setActiveTab('invoice');
       setInvoice(hydratedInv);
@@ -1001,8 +1007,14 @@ export default function PayslipGeneratorPage() {
     STUDIO_ROSTERS[form.studio as StudioId]?.niche ||
     'SANTHER UNIT';
 
-  const invoiceLogoUrl = getStudioLogoUrl(activeStudioId, store.studioProfiles);
-  const invoiceLogoSurface = getStudioLogoSurface(activeStudioId);
+  // Graviora LTK - Admin 1 invoices use the Synestra Studio logo.
+  const invoiceLogoStudio =
+    resolveLtkInvoiceLogoStudio(activeStudioId, {
+      id: invoice.ltkAccountId,
+      name: invoice.ltkAccountName,
+    }) ?? activeStudioId;
+  const invoiceLogoUrl = getStudioLogoUrl(invoiceLogoStudio, store.studioProfiles);
+  const invoiceLogoSurface = getStudioLogoSurface(invoiceLogoStudio);
   const invoiceStudioProfile = store.studioProfiles?.[activeStudioId];
   const invoiceStudioNiche =
     invoiceStudioProfile?.niche ||
@@ -1537,6 +1549,8 @@ export default function PayslipGeneratorPage() {
 
     setInvoice((prev) => ({
       ...prev,
+      ltkAccountId: matchedAccount?.id,
+      ltkAccountName: matchedAccount?.name ?? cleanAccName,
       currency: draft.currency,
       recipientCustom: draft.recipientName || prev.recipientCustom,
       projectName: draft.projectRef || prev.projectName,
@@ -3018,7 +3032,7 @@ export default function PayslipGeneratorPage() {
                             >
                               <img
                                 src={invoiceLogoUrl}
-                                alt={`${activeStudioId} logo`}
+                                alt={`${invoiceLogoStudio} logo`}
                                 className="h-full w-full object-contain"
                               />
                             </span>
