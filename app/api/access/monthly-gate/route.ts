@@ -2,6 +2,11 @@ import { NextResponse } from 'next/server';
 import { verifyActiveApiCaller } from '@/lib/api-caller-auth';
 import { getCurrentWibPeriodKey } from '@/lib/period-utils';
 import {
+  buildEarlyManifestKey,
+  earlyManifestStoreToRows,
+  parseEarlyManifestStore,
+} from '@/lib/manifest-early';
+import {
   evaluateMonthlyGate,
   isMonthlyGateActiveForPeriod,
   type MonthlyGateRenstraRow,
@@ -47,6 +52,15 @@ export async function GET() {
         .select('studio_id, period_key, content, submitted_at')
         .eq('period_key', periodKey),
     ]);
+    const earlyManifestRes = await db
+      .from('app_settings')
+      .select('value')
+      .eq('key', buildEarlyManifestKey(periodKey))
+      .maybeSingle();
+    const earlyManifestRows = earlyManifestStoreToRows(
+      parseEarlyManifestStore(earlyManifestRes.data?.value),
+      periodKey
+    );
 
     if (studiosRes.error || renstraRes.error || manifestRes.error) {
       return NextResponse.json(
@@ -72,7 +86,7 @@ export async function GET() {
       },
       studios: studiosRes.data ?? [],
       renstraRows: [...(renstraRes.data ?? []), ...earlyItems],
-      manifestRows: manifestRes.data ?? [],
+      manifestRows: [...(manifestRes.data ?? []), ...earlyManifestRows],
     });
 
     return NextResponse.json(

@@ -89,10 +89,13 @@ describe('monthly gate: belum diisi', () => {
     expect(gate(U.khalyana, empty).mode).toBe('blocked');
   });
 
-  it('Finance multi-studio diblokir selama ada studio yang belum mengisi', () => {
-    const d = gate(U.najma, empty);
-    expect(d.mode).toBe('blocked');
-    if (d.mode === 'blocked') expect(d.pendingStudios).toHaveLength(4);
+  it('Finance (Najma, hanya finance_studio_ids) tetap akses seperti biasa', () => {
+    expect(gate(U.najma, empty).mode).toBe('open');
+  });
+
+  it('member studio yang juga pegang finance (Tri, Graviora) tetap ikut aturan studio', () => {
+    const tri = { full_name: 'Tri Rahmawati', tier: 4, role_label: 'Admin LTK & Finance Graviora', studio_ids: ['graviora'], finance_studio_ids: ['graviora'] };
+    expect(gate(tri, empty).mode).toBe('blocked');
   });
 });
 

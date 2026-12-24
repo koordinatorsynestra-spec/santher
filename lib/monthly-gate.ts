@@ -194,9 +194,9 @@ export function evaluateMonthlyGate(params: {
   manifestRows: readonly MonthlyGateManifestRow[];
 }): MonthlyGateDecision {
   const { periodKey, user } = params;
-  const userStudioSlugs = new Set(
-    [...(user.studio_ids ?? []), ...(user.finance_studio_ids ?? [])].map(slug).filter(Boolean)
-  );
+  // Only operational studio membership counts. Finance-only access
+  // (finance_studio_ids, e.g. Admin Keuangan) is never blocked by this gate.
+  const userStudioSlugs = new Set((user.studio_ids ?? []).map(slug).filter(Boolean));
   const relevant = (params.studios ?? []).filter((s) => {
     if (!userStudioSlugs.has(slug(s.id))) return false;
     const st = String(s.status ?? 'Aktif').trim().toLowerCase();
