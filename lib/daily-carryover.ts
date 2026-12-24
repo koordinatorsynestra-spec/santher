@@ -152,67 +152,84 @@ export function encodeOrderNotesWithMeta(
   return stripped ? `${stripped} ${tag}` : tag;
 }
 
+/**
+ * Any `<!--XX_ORDER_META:{...}-->` marker. `SW_` is current; `CL_` (or other prefixes)
+ * is a legacy format from an older app version that may sit next to the SW marker.
+ */
+const ANY_ORDER_META_GLOBAL_REGEX = /<!--([A-Z]+)_ORDER_META:([\s\S]*?)-->/g;
+
 export function stripOrderMetaFromNotes(
   rawNotes: string | null | undefined
 ): string {
   return (rawNotes ?? '')
-    .replace(/<!--SW_ORDER_META:[\s\S]*?-->/g, '')
+    .replace(ANY_ORDER_META_GLOBAL_REGEX, ' ')
+    .replace(/\s+/g, ' ')
     .trim();
 }
+
+type OrderMetaPayload = {
+  p?: number;
+  dl?: string;
+  t1?: string;
+  t2?: string;
+  t3?: string;
+  ex?: string;
+  ri?: number;
+  pi?: number;
+  tr?: boolean;
+};
 
 export function decodeOrderNotesMeta(
   rawNotes: string | null | undefined
 ): { notes: string; meta: EmbeddedOrderMeta } {
   const raw = rawNotes ?? '';
-  const start = raw.indexOf(ORDER_META_PREFIX);
-  const end = start >= 0 ? raw.indexOf(ORDER_META_SUFFIX, start) : -1;
   const cleanNotes = stripOrderMetaFromNotes(raw);
-  if (start < 0 || end < 0) {
+  let swPayload: OrderMetaPayload | undefined;
+  let legacyPayload: OrderMetaPayload | undefined;
+  for (const m of Array.from(raw.matchAll(ANY_ORDER_META_GLOBAL_REGEX))) {
+    try {
+      const parsed = JSON.parse(m[2]) as OrderMetaPayload;
+      if (!parsed || typeof parsed !== 'object') continue;
+      if (m[1] === 'SW') swPayload = { ...(swPayload ?? {}), ...parsed };
+      else legacyPayload = { ...(legacyPayload ?? {}), ...parsed };
+    } catch {
+      // Ignore malformed marker gracefully
+    }
+  }
+  if (!swPayload && !legacyPayload) {
     return { notes: cleanNotes, meta: {} };
   }
-  try {
-    const jsonStr = raw.slice(start + ORDER_META_PREFIX.length, end);
-    const parsed = JSON.parse(jsonStr) as {
-      p?: number;
-      dl?: string;
-      t1?: string;
-      t2?: string;
-      t3?: string;
-      ex?: string;
-      ri?: number;
-      pi?: number;
-      tr?: boolean;
-    };
-    return {
-      notes: cleanNotes,
-      meta: {
-        partialUSD:
-          typeof parsed.p === 'number' && Number.isFinite(parsed.p) && parsed.p > 0
-            ? Math.round(parsed.p * 100) / 100
-            : 0,
-        deadlineDate: typeof parsed.dl === 'string' ? parsed.dl : undefined,
-        talent1: typeof parsed.t1 === 'string' ? parsed.t1 : undefined,
-        talent2: typeof parsed.t2 === 'string' ? parsed.t2 : undefined,
-        talent3: typeof parsed.t3 === 'string' ? parsed.t3 : undefined,
-        executorType: typeof parsed.ex === 'string' ? parsed.ex : undefined,
-        ...(typeof parsed.ri === 'number' &&
-        Number.isFinite(parsed.ri) &&
-        parsed.ri > 0
-          ? { realIdr: Math.round(parsed.ri) }
-          : {}),
-        ...(typeof parsed.pi === 'number' &&
-        Number.isFinite(parsed.pi) &&
-        parsed.pi > 0
-          ? { partialIdr: Math.round(parsed.pi) }
-          : {}),
-        ...(typeof parsed.tr === 'boolean'
-          ? { isTransferred: parsed.tr }
-          : {}),
-      },
-    };
-  } catch {
-    return { notes: cleanNotes, meta: {} };
+  // Current marker wins, legacy fills gaps (talent, executor, ...). Exception: a legacy
+  // deadline beats a 1st-of-month default that a legacy-unaware save wrote into SW.
+  const parsed: OrderMetaPayload = { ...(legacyPayload ?? {}), ...(swPayload ?? {}) };
+  if (
+    typeof legacyPayload?.dl === 'string' &&
+    /^\d{4}-\d{2}-\d{2}$/.test(legacyPayload.dl) &&
+    (typeof swPayload?.dl !== 'string' || /-01$/.test(swPayload.dl))
+  ) {
+    parsed.dl = legacyPayload.dl;
   }
+  return {
+    notes: cleanNotes,
+    meta: {
+      partialUSD:
+        typeof parsed.p === 'number' && Number.isFinite(parsed.p) && parsed.p > 0
+          ? Math.round(parsed.p * 100) / 100
+          : 0,
+      deadlineDate: typeof parsed.dl === 'string' ? parsed.dl : undefined,
+      talent1: typeof parsed.t1 === 'string' ? parsed.t1 : undefined,
+      talent2: typeof parsed.t2 === 'string' ? parsed.t2 : undefined,
+      talent3: typeof parsed.t3 === 'string' ? parsed.t3 : undefined,
+      executorType: typeof parsed.ex === 'string' ? parsed.ex : undefined,
+      ...(typeof parsed.ri === 'number' && Number.isFinite(parsed.ri) && parsed.ri > 0
+        ? { realIdr: Math.round(parsed.ri) }
+        : {}),
+      ...(typeof parsed.pi === 'number' && Number.isFinite(parsed.pi) && parsed.pi > 0
+        ? { partialIdr: Math.round(parsed.pi) }
+        : {}),
+      ...(typeof parsed.tr === 'boolean' ? { isTransferred: parsed.tr } : {}),
+    },
+  };
 }
 
 function normKeyPart(val: string | null | undefined): string {

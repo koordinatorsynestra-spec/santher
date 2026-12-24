@@ -123,6 +123,63 @@ function normalizePaymentMethodLabel(raw: string): string {
 const KNOWN_LEGACY_PAY_SUFFIX_REGEX =
   /\s*\((paypal|pay pal|vgen payments|vgen payment|stripe|etsy payments|fiverr balance|payoneer|ko-fi balance|wise|bank transfer|sudah bayar|belum bayar|ltk \(invoice\)|lainnya)\)\s*$/i;
 
+/**
+ * Any `<!--XX_INBOX_META:{...}-->` marker. `SW_` is the current format; `CL_` (and any
+ * other prefix) is a legacy format from an older app version. Rows carried over / re-saved
+ * by a version that did not know the legacy marker ended up with it embedded in the
+ * product text (e.g. `boost (VGen Payments)<!--CL_INBOX_META:{..}--> (VGen Payments)<!--SW_INBOX_META:{..}-->`).
+ */
+const ANY_INBOX_META_GLOBAL_REGEX = /<!--([A-Z]+)_INBOX_META:([\s\S]*?)-->/g;
+
+type InboxMetaPayload = {
+  wk?: unknown;
+  dt?: unknown;
+  fp?: unknown;
+  pm?: unknown;
+  ai?: unknown;
+  tr?: unknown;
+  st?: unknown;
+};
+
+function stripTrailingPaySuffixes(
+  text: string,
+  extraLabels: readonly string[] = []
+): { text: string; firstPm?: string } {
+  let out = text.trim();
+  let firstPm: string | undefined;
+  for (let i = 0; i < 6; i += 1) {
+    const known = out.match(KNOWN_LEGACY_PAY_SUFFIX_REGEX);
+    if (known?.[1] && known.index !== undefined) {
+      firstPm ??= normalizePaymentMethodLabel(known[1]);
+      out = out.slice(0, known.index).trim();
+      continue;
+    }
+    let stripped = false;
+    for (const label of extraLabels) {
+      if (!label) continue;
+      const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const re = new RegExp(`\\s*\\(${escaped}\\)\\s*$`, 'i');
+      if (re.test(out)) {
+        firstPm ??= normalizePaymentMethodLabel(label);
+        out = out.replace(re, '').trim();
+        stripped = true;
+        break;
+      }
+    }
+    if (!stripped) break;
+  }
+  return { text: out, firstPm };
+}
+
+/** Removes every inbox meta marker (current + legacy) and stacked payment suffixes. */
+export function cleanInboxProductText(raw: string | null | undefined): string {
+  const noMarkers = (raw ?? '')
+    .replace(ANY_INBOX_META_GLOBAL_REGEX, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return stripTrailingPaySuffixes(noMarkers).text;
+}
+
 export function encodeInboxNotesWithMeta(
   product: string,
   paymentMethod: string,
@@ -135,10 +192,7 @@ export function encodeInboxNotesWithMeta(
     status?: string | null;
   }
 ): string {
-  const cleanedProduct = (product ?? '')
-    .replace(INBOX_META_REGEX, '')
-    .replace(KNOWN_LEGACY_PAY_SUFFIX_REGEX, '')
-    .trim();
+  const cleanedProduct = cleanInboxProductText(product);
   const cleanPay = normalizePaymentMethodLabel(paymentMethod);
   const baseText = cleanedProduct
     ? `${cleanedProduct} (${cleanPay})`
@@ -215,69 +269,78 @@ export function decodeInboxNotesMeta(
   let isTransferred: boolean | undefined;
   let status: string | undefined;
 
-  const metaMatch = text.match(INBOX_META_REGEX);
-  if (metaMatch?.[1]) {
+  // Collect current (SW_) and legacy (CL_ / other) markers anywhere in the text.
+  let swPayload: InboxMetaPayload | undefined;
+  let legacyPayload: InboxMetaPayload = {};
+  for (const m of Array.from(text.matchAll(ANY_INBOX_META_GLOBAL_REGEX))) {
     try {
-      const parsed = JSON.parse(metaMatch[1]) as {
-        wk?: unknown;
-        dt?: unknown;
-        fp?: unknown;
-        pm?: unknown;
-        ai?: unknown;
-        tr?: unknown;
-        st?: unknown;
-      };
-      week = toExplicitWeekNumber(parsed.wk);
-      if (typeof parsed.dt === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(parsed.dt.trim())) {
-        date = parsed.dt.trim();
-      }
-      if (
-        parsed.fp !== undefined &&
-        parsed.fp !== null &&
-        Number.isFinite(Number(parsed.fp)) &&
-        Number(parsed.fp) >= 0 &&
-        Number(parsed.fp) <= 100
-      ) {
-        feePct = Math.round(Number(parsed.fp) * 100) / 100;
-      }
-      if (typeof parsed.pm === 'string' && parsed.pm.trim()) {
-        metaPaymentMethod = normalizePaymentMethodLabel(parsed.pm);
-      }
-      if (
-        parsed.ai !== undefined &&
-        parsed.ai !== null &&
-        Number.isFinite(Number(parsed.ai)) &&
-        Number(parsed.ai) > 0
-      ) {
-        agreedIdr = Math.round(Number(parsed.ai));
-      }
-      if (typeof parsed.tr === 'boolean') {
-        isTransferred = parsed.tr;
-      }
-      if (
-        typeof parsed.st === 'string' &&
-        parsed.st.trim().toLowerCase() === 'partial'
-      ) {
-        status = 'Partial';
-      }
+      const parsed = JSON.parse(m[2]) as InboxMetaPayload;
+      if (!parsed || typeof parsed !== 'object') continue;
+      if (m[1] === 'SW') swPayload = { ...(swPayload ?? {}), ...parsed };
+      else legacyPayload = { ...legacyPayload, ...parsed };
     } catch {
       // Ignore malformed marker gracefully
     }
-    text = text.replace(INBOX_META_REGEX, '').trim();
+  }
+  const hadAnyMarker = text.search(ANY_INBOX_META_GLOBAL_REGEX) >= 0;
+  ANY_INBOX_META_GLOBAL_REGEX.lastIndex = 0;
+
+  // Current marker wins, legacy fills gaps. Exception: a legacy payment method beats the
+  // `VGen Payments` default that a legacy-unaware save wrote into the SW marker.
+  const merged: InboxMetaPayload = { ...legacyPayload, ...(swPayload ?? {}) };
+  if (
+    typeof legacyPayload.pm === 'string' &&
+    legacyPayload.pm.trim() &&
+    (typeof swPayload?.pm !== 'string' ||
+      normalizePaymentMethodLabel(swPayload.pm) === 'VGen Payments')
+  ) {
+    merged.pm = legacyPayload.pm;
   }
 
-  let paymentMethod: string = metaPaymentMethod ?? 'VGen Payments';
-  const payMatch = text.match(KNOWN_LEGACY_PAY_SUFFIX_REGEX);
-  if (payMatch?.[1]) {
-    if (!metaPaymentMethod) {
-      paymentMethod = normalizePaymentMethodLabel(payMatch[1]);
+  if (hadAnyMarker) {
+    const parsed = merged;
+    week = toExplicitWeekNumber(parsed.wk);
+    if (typeof parsed.dt === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(parsed.dt.trim())) {
+      date = parsed.dt.trim();
     }
-    text = text.slice(0, payMatch.index).trim();
-  } else if (metaPaymentMethod) {
-    const escapedPm = metaPaymentMethod.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const customSuffix = new RegExp(`\\s*\\(${escapedPm}\\)\\s*$`, 'i');
-    text = text.replace(customSuffix, '').trim();
+    if (
+      parsed.fp !== undefined &&
+      parsed.fp !== null &&
+      Number.isFinite(Number(parsed.fp)) &&
+      Number(parsed.fp) >= 0 &&
+      Number(parsed.fp) <= 100
+    ) {
+      feePct = Math.round(Number(parsed.fp) * 100) / 100;
+    }
+    if (typeof parsed.pm === 'string' && parsed.pm.trim()) {
+      metaPaymentMethod = normalizePaymentMethodLabel(parsed.pm);
+    }
+    if (
+      parsed.ai !== undefined &&
+      parsed.ai !== null &&
+      Number.isFinite(Number(parsed.ai)) &&
+      Number(parsed.ai) > 0
+    ) {
+      agreedIdr = Math.round(Number(parsed.ai));
+    }
+    if (typeof parsed.tr === 'boolean') {
+      isTransferred = parsed.tr;
+    }
+    if (typeof parsed.st === 'string' && parsed.st.trim().toLowerCase() === 'partial') {
+      status = 'Partial';
+    }
+    text = text.replace(ANY_INBOX_META_GLOBAL_REGEX, ' ').replace(/\s+/g, ' ').trim();
   }
+
+  const extraLabels = [
+    typeof swPayload?.pm === 'string' ? swPayload.pm : '',
+    typeof legacyPayload.pm === 'string' ? legacyPayload.pm : '',
+    metaPaymentMethod ?? '',
+  ].filter(Boolean);
+  const suffix = stripTrailingPaySuffixes(text, extraLabels);
+  text = suffix.text;
+  const paymentMethod: string =
+    metaPaymentMethod ?? suffix.firstPm ?? 'VGen Payments';
 
   if (isTransferred === undefined) {
     const pmLow = paymentMethod.trim().toLowerCase();
