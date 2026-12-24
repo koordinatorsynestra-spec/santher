@@ -5096,6 +5096,14 @@ export async function flushDiffToSupabase(
         knownDbStudioIds
       );
       const subPeriodKey = monthLabelToPeriodKey(sub.periodKey);
+      // Early Manifestasi for a period that does not exist yet is saved via
+      // /api/ops/manifest (app_settings) and promoted later; a direct insert would fail the FK.
+      if (
+        liveMetaCache.monthlyPeriods.length > 0 &&
+        !liveMetaCache.monthlyPeriods.some((p) => p.period_key === subPeriodKey)
+      ) {
+        continue;
+      }
       manifestRows.push({
         period_key: subPeriodKey,
         studio_id: dbStudioId,

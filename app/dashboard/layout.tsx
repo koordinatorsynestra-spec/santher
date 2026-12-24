@@ -1,5 +1,15 @@
 'use client';
 
+import {
+  isMonthlyGateActiveForPeriod,
+  isPathAllowedForCoordinatorGate,
+  type MonthlyGateDecision,
+} from '@/lib/monthly-gate';
+import {
+  formatPeriodKeyToIndonesianLabel,
+  getCurrentWibPeriodKey,
+} from '@/lib/period-utils';
+
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -785,6 +795,87 @@ export default function DashboardLayout({
     [store.currentViewer]
   );
 
+  // Monthly Renstra & Manifestasi Gate (from 2027-01, see lib/monthly-gate.ts):
+  // a studio's Koordinator must fill BOTH for the new month; until then the Koordinator is
+  // limited to the Renstra & Manifestasi pages and other members see a notice page.
+  // Tier 1 Super Admins are exempt. The decision is computed server-side from the session.
+  const [monthlyGate, setMonthlyGate] = useState<MonthlyGateDecision | null>(null);
+  const [checkingMonthlyGate, setCheckingMonthlyGate] = useState(false);
+  const [monthlyGateChecked, setMonthlyGateChecked] = useState(false);
+  const isMonthlyGateExempt = isTier1Super || Number(dbCurrentUser?.tier) === 1;
+  const isMonthlyGatePeriodActive = isMonthlyGateActiveForPeriod(getCurrentWibPeriodKey());
+  const refreshMonthlyGate = useCallback(async (): Promise<MonthlyGateDecision | null> => {
+    try {
+      const res = await fetch('/api/access/monthly-gate', { cache: 'no-store' });
+      const json = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        decision?: MonthlyGateDecision;
+      } | null;
+      if (res.ok && json?.ok && json.decision) {
+        setMonthlyGate(json.decision);
+        return json.decision;
+      }
+    } catch {
+      // Network/API failure: keep the last known decision (fail-open on first load).
+    } finally {
+      setMonthlyGateChecked(true);
+    }
+    return null;
+  }, []);
+  useEffect(() => {
+    if (
+      !authReady ||
+      !isSupabaseConfigured() ||
+      isPovPreviewMode ||
+      isMonthlyGateExempt ||
+      !isMonthlyGatePeriodActive
+    ) {
+      return;
+    }
+    let cancelled = false;
+    fetch('/api/access/monthly-gate', { cache: 'no-store' })
+      .then(async (res) => {
+        const json = (await res.json().catch(() => null)) as {
+          ok?: boolean;
+          decision?: MonthlyGateDecision;
+        } | null;
+        if (!cancelled && res.ok && json?.ok && json.decision) {
+          setMonthlyGate(json.decision);
+        }
+      })
+      .catch(() => {
+        // Network/API failure: keep the last known decision (fail-open on first load).
+      })
+      .finally(() => {
+        if (!cancelled) setMonthlyGateChecked(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    authReady,
+    isPovPreviewMode,
+    isMonthlyGateExempt,
+    isMonthlyGatePeriodActive,
+    pathname,
+  ]);
+  const isMonthlyGateApplicable =
+    authReady &&
+    isSupabaseConfigured() &&
+    !isPovPreviewMode &&
+    !isMonthlyGateExempt &&
+    isMonthlyGatePeriodActive;
+  const activeMonthlyGate = isMonthlyGateApplicable ? monthlyGate : null;
+  const isMonthlyGateCoordinatorOffPath =
+    activeMonthlyGate?.mode === 'coordinator' &&
+    !isPathAllowedForCoordinatorGate(pathname);
+  useEffect(() => {
+    if (activeMonthlyGate?.mode !== 'coordinator') return;
+    if (isPathAllowedForCoordinatorGate(pathname)) return;
+    const needsRenstra = activeMonthlyGate.coordinatorStudios.some((st) => !st.renstraFilled);
+    router.replace(needsRenstra ? '/dashboard/ops/renstra' : '/dashboard/ops/manifest');
+  }, [activeMonthlyGate, pathname, router]);
+
   // Mandatory Date-1 Manifest Lock for Tier 3 (Koordinator / Secondline)
   const isDate1OrLater =
     new Date().getDate() >= 1 || store.simulateDate1ManifestLock;
@@ -801,6 +892,8 @@ export default function DashboardLayout({
     pathname === '/dashboard/manifest';
   const isManifestLockBlocking =
     hydrated &&
+    // Superseded by the Monthly Renstra & Manifestasi Gate from 2027-01.
+    !isMonthlyGatePeriodActive &&
     isDate1OrLater &&
     viewerTier === 3 &&
     !isActiveStudioManifestSubmitted &&
@@ -1243,6 +1336,110 @@ export default function DashboardLayout({
             Data operasional &amp; keuangan Anda tetap aman. Akses akan otomatis
             terbuka begitu pemeliharaan selesai.
           </p>
+        </div>
+      </div>
+    );
+  }
+
+  // Monthly gate: wait for the first server decision before showing any page.
+  const isMonthlyGatePending =
+    isSupabaseConfigured() &&
+    !isPovPreviewMode &&
+    !isMonthlyGateExempt &&
+    isMonthlyGatePeriodActive &&
+    !monthlyGateChecked;
+  if (isMonthlyGatePending) {
+    return (
+      <div aria-busy="true" className="flex min-h-screen w-full items-center justify-center p-8">
+        <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+          Memeriksa Manifestasi &amp; Renstra bulan ini...
+        </span>
+      </div>
+    );
+  }
+
+  // Monthly gate: members of a studio whose Koordinator has not filled Renstra & Manifestasi
+  if (activeMonthlyGate?.mode === 'blocked') {
+    return (
+      <div
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="monthly-gate-title"
+        className="relative isolate flex min-h-screen w-full items-center justify-center p-5 antialiased bg-gradient-to-br from-[#141118] via-[#1C1622] to-[#0E0C12]"
+      >
+        <div className="relative z-10 w-full max-w-lg rounded-[28px] border border-[#845E7D]/25 bg-white/95 dark:bg-[#161419]/95 p-7 sm:p-9 text-center shadow-[0_24px_70px_rgba(20,18,23,0.22)] backdrop-blur-xl space-y-6">
+          <div className="flex flex-col items-center gap-3">
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#845E7D]/[0.09] border border-[#845E7D]/25 dark:bg-white/[0.05] dark:border-white/10 shadow-sm">
+              <BrandMark className="h-11 w-11" />
+            </div>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/35 bg-amber-500/12 px-3 py-1 text-[10.5px] font-bold uppercase tracking-[0.14em] text-amber-700 dark:text-amber-300">
+              <span className="h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
+              Menunggu Koordinator
+            </span>
+          </div>
+          <div className="space-y-2.5">
+            <h1
+              id="monthly-gate-title"
+              className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900 dark:text-white"
+            >
+              Koordinator belum mengisi Manifestasi &amp; Renstra
+            </h1>
+            <p className="text-xs sm:text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
+              Website akan terbuka otomatis setelah Koordinator studio kamu mengisi
+              Manifestasi dan Renstra bulan{' '}
+              <strong>{formatPeriodKeyToIndonesianLabel(activeMonthlyGate.periodKey)}</strong>.
+            </p>
+          </div>
+          <ul className="space-y-2 text-left">
+            {activeMonthlyGate.pendingStudios.map((st) => (
+              <li
+                key={st.studioId}
+                className="rounded-2xl border border-zinc-200/80 dark:border-white/10 bg-zinc-50/80 dark:bg-white/[0.04] px-4 py-3"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                    {st.studioName}
+                  </span>
+                  <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                    Koordinator: {st.coordinatorLabel}
+                  </span>
+                </div>
+                <div className="mt-1.5 flex flex-wrap gap-2 text-[11px] font-medium">
+                  <span className={st.manifestFilled ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-300'}>
+                    {st.manifestFilled ? '✓ Manifestasi sudah diisi' : '⏳ Manifestasi belum diisi'}
+                  </span>
+                  <span className={st.renstraFilled ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-300'}>
+                    {st.renstraFilled ? '✓ Renstra sudah diisi' : '⏳ Renstra belum diisi'}
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-1">
+            <button
+              type="button"
+              disabled={checkingMonthlyGate}
+              onClick={async () => {
+                setCheckingMonthlyGate(true);
+                try {
+                  await refreshMonthlyGate();
+                } finally {
+                  setCheckingMonthlyGate(false);
+                }
+              }}
+              className="w-full sm:w-auto rounded-full bg-[#7E5A79] hover:bg-[#6D4C68] dark:bg-[#8E6889] dark:hover:bg-[#9D7698] px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors disabled:opacity-55"
+            >
+              {checkingMonthlyGate ? 'Memeriksa...' : 'Cek Lagi'}
+            </button>
+            <button
+              type="button"
+              disabled={signingOut}
+              onClick={() => void handleSignOut()}
+              className="w-full sm:w-auto rounded-full border border-zinc-200/80 dark:border-white/15 bg-zinc-100/80 hover:bg-zinc-200 dark:bg-white/[0.06] dark:hover:bg-white/[0.12] px-5 py-2.5 text-xs font-semibold text-zinc-700 dark:text-zinc-200 transition-colors disabled:opacity-55"
+            >
+              {signingOut ? 'Keluar...' : 'Keluar'}
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -2253,8 +2450,65 @@ export default function DashboardLayout({
                 </p>
               </div>
             </div>
+          ) : isMonthlyGateCoordinatorOffPath ? (
+            <div className="min-h-[60vh] flex items-center justify-center p-8">
+              <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                Mengalihkan ke Renstra &amp; Manifestasi...
+              </span>
+            </div>
           ) : (
-            children
+            <>
+              {activeMonthlyGate?.mode === 'coordinator' && (
+                <div className="mb-4 rounded-2xl border border-amber-500/35 bg-amber-500/10 px-4 py-3 text-xs text-amber-900 dark:text-amber-200">
+                  <p className="font-semibold">
+                    Isi Manifestasi &amp; Renstra{' '}
+                    {formatPeriodKeyToIndonesianLabel(activeMonthlyGate.periodKey)} dulu untuk
+                    membuka website bagi kamu dan member studio.
+                  </p>
+                  <ul className="mt-1.5 space-y-0.5">
+                    {activeMonthlyGate.coordinatorStudios.map((st) => (
+                      <li key={st.studioId}>
+                        <strong>{st.studioName}</strong>:{' '}
+                        {st.manifestFilled ? '✓ Manifestasi' : '⏳ Manifestasi belum'} ·{' '}
+                        {st.renstraFilled ? '✓ Renstra' : '⏳ Renstra belum'}
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <Link
+                      href="/dashboard/ops/manifest"
+                      prefetch={false}
+                      className="rounded-full bg-[#845E7D] px-3 py-1 font-semibold text-white hover:bg-[#9B7093]"
+                    >
+                      Isi Manifestasi
+                    </Link>
+                    <Link
+                      href="/dashboard/ops/renstra"
+                      prefetch={false}
+                      className="rounded-full bg-[#845E7D] px-3 py-1 font-semibold text-white hover:bg-[#9B7093]"
+                    >
+                      Isi Renstra
+                    </Link>
+                    <button
+                      type="button"
+                      disabled={checkingMonthlyGate}
+                      onClick={async () => {
+                        setCheckingMonthlyGate(true);
+                        try {
+                          await refreshMonthlyGate();
+                        } finally {
+                          setCheckingMonthlyGate(false);
+                        }
+                      }}
+                      className="rounded-full border border-amber-600/40 px-3 py-1 font-semibold disabled:opacity-55"
+                    >
+                      {checkingMonthlyGate ? 'Memeriksa...' : 'Sudah diisi? Cek lagi'}
+                    </button>
+                  </div>
+                </div>
+              )}
+              {children}
+            </>
           )}
         </main>
       </div>

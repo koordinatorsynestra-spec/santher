@@ -1,3 +1,15 @@
+import { canFillStudioRenstraManifest } from '@/lib/monthly-gate';
+import {
+  buildEarlyManifestKey,
+  parseEarlyManifestStore,
+} from '@/lib/manifest-early';
+import {
+  canEditRenstraForPeriod,
+  getCurrentWibDateParts,
+  isValidPeriodKey,
+  RENSTRA_EARLY_OPEN_OVERRIDES_KEY,
+  type PeriodLike,
+} from '@/lib/period-utils';
 import { NextResponse, type NextRequest } from 'next/server';
 import {
   readPeriodLockStatus,
@@ -32,6 +44,47 @@ async function resolveDbStudioIdForWrite(
 }
 
 /**
+ * Early Manifestasi window: the next month's period row does not exist yet, but the
+ * early-open window (from day 23, same as Renstra) is active for it.
+ */
+async function isEarlyManifestPeriod(
+  supabaseAdmin: Parameters<typeof readPeriodLockStatus>[0],
+  periodKey: string,
+  tier: number
+): Promise<'exists' | 'early' | 'closed'> {
+  const [periodsRes, overrideRes] = await Promise.all([
+    supabaseAdmin.from('monthly_periods').select('period_key, label, status'),
+    supabaseAdmin
+      .from('app_settings')
+      .select('value')
+      .eq('key', RENSTRA_EARLY_OPEN_OVERRIDES_KEY)
+      .maybeSingle(),
+  ]);
+  const periods: PeriodLike[] = ((periodsRes.data ?? []) as Array<{
+    period_key?: string;
+    label?: string;
+    status?: string;
+  }>).map((p) => ({
+    period_key: String(p.period_key ?? '').trim(),
+    label: String(p.label ?? ''),
+    status: p.status === 'LOCKED' ? 'LOCKED' : 'OPEN',
+  }));
+  if (periods.some((p) => p.period_key === periodKey)) return 'exists';
+  const overrideVal = overrideRes.data?.value as unknown;
+  const rawKeys = Array.isArray(overrideVal)
+    ? overrideVal
+    : overrideVal && typeof overrideVal === 'object'
+      ? ((overrideVal as { enabledPeriodKeys?: unknown }).enabledPeriodKeys as unknown[]) ?? []
+      : [];
+  const manualKeys = (Array.isArray(rawKeys) ? rawKeys : [])
+    .map((k) => String(k ?? '').trim())
+    .filter(isValidPeriodKey);
+  return canEditRenstraForPeriod(periodKey, periods, tier, getCurrentWibDateParts(), manualKeys)
+    ? 'early'
+    : 'closed';
+}
+
+/**
  * GET /api/ops/manifest?periodKey=YYYY-MM
  * Returns all persisted manifests for `periodKey` visible to the caller's RBAC scope,
  * resolving `submitted_by` UUIDs cleanly to user display names.
@@ -59,12 +112,17 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const [manifestsRes, usersRes] = await Promise.all([
+    const [manifestsRes, usersRes, earlyRes] = await Promise.all([
       auth.supabaseAdmin
         .from('manifests')
         .select('id, period_key, studio_id, content, submitted_by, submitted_at')
         .eq('period_key', periodKey),
       auth.supabaseAdmin.from('users').select('id, full_name, email'),
+      auth.supabaseAdmin
+        .from('app_settings')
+        .select('value')
+        .eq('key', buildEarlyManifestKey(periodKey))
+        .maybeSingle(),
     ]);
 
     if (manifestsRes.error) {
@@ -118,6 +176,25 @@ export async function GET(request: NextRequest) {
           submittedAt: row.submitted_at,
         };
       });
+
+    // Early Manifestasi (filled before the period row exists) not yet promoted.
+    const earlyStore = parseEarlyManifestStore(earlyRes.data?.value);
+    const existingSlugs = new Set(entries.map((e) => e.studioSlug));
+    for (const [slug, e] of Object.entries(earlyStore)) {
+      if (existingSlugs.has(slug)) continue;
+      if (!canReadManifestStudio(auth.callerProfile, slug)) continue;
+      entries.push({
+        id: `early-${periodKey}-${slug}`,
+        periodKey,
+        studioSlug: slug,
+        content: e.content,
+        submittedBy:
+          (e.submitted_by && userNameById.get(e.submitted_by)) ||
+          e.submitted_by_name ||
+          'Koordinator',
+        submittedAt: e.submitted_at,
+      });
+    }
 
     return NextResponse.json(
       { ok: true, periodKey, entries },
@@ -184,6 +261,76 @@ export async function PUT(request: NextRequest) {
           ok: false,
           error:
             'Akses ditolak. Hanya Tier 1–3 studio terkait yang dapat mengirim Manifest.',
+        },
+        { status: 403 }
+      );
+    }
+
+    if (!canFillStudioRenstraManifest(auth.callerProfile, canonicalSlug)) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            'Akses ditolak. Manifestasi Graviora hanya dapat diisi oleh Fendi Ardha atau Bahar Sukoco.',
+        },
+        { status: 403 }
+      );
+    }
+
+    const periodWindow = await isEarlyManifestPeriod(
+      auth.supabaseAdmin,
+      periodKey,
+      Number(auth.callerProfile.tier)
+    );
+    if (periodWindow === 'early') {
+      // Next month's period does not exist yet: store the early Manifestasi and promote
+      // it into public.manifests when the period is created (GET /api/periods).
+      const key = buildEarlyManifestKey(periodKey);
+      const { data: existing } = await auth.supabaseAdmin
+        .from('app_settings')
+        .select('value')
+        .eq('key', key)
+        .maybeSingle();
+      const store = parseEarlyManifestStore(existing?.value);
+      const nowIsoEarly = new Date().toISOString();
+      store[canonicalSlug] = {
+        content,
+        submitted_by: auth.callerProfile.id,
+        submitted_by_name: auth.actorLabel,
+        submitted_at: nowIsoEarly,
+      };
+      const { error: earlyErr } = await auth.supabaseAdmin
+        .from('app_settings')
+        .upsert(
+          { key, value: { entries: store }, updated_at: nowIsoEarly },
+          { onConflict: 'key' }
+        );
+      if (earlyErr) {
+        return NextResponse.json(
+          { ok: false, error: earlyErr.message || 'Gagal menyimpan Manifestasi awal.' },
+          { status: 500 }
+        );
+      }
+      return NextResponse.json(
+        {
+          ok: true,
+          entry: {
+            id: `early-${periodKey}-${canonicalSlug}`,
+            periodKey,
+            studioSlug: canonicalSlug,
+            content,
+            submittedBy: auth.actorLabel,
+            submittedAt: nowIsoEarly,
+          },
+        },
+        { headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
+    if (periodWindow === 'closed') {
+      return NextResponse.json(
+        {
+          ok: false,
+          error: `Periode ${periodKey} belum dibuka untuk pengisian Manifestasi.`,
         },
         { status: 403 }
       );

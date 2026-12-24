@@ -1,3 +1,4 @@
+import { canFillStudioRenstraManifest } from '@/lib/monthly-gate';
 import { NextResponse, type NextRequest } from 'next/server';
 import { verifyActiveApiCaller } from '@/lib/api-caller-auth';
 import { formatPersistenceDbError } from '@/lib/persistence-audit-utils';
@@ -208,6 +209,24 @@ export async function PUT(request: NextRequest) {
     }
 
     const incomingRows = sanitizeEarlyRenstraRows(body?.rows ?? [], periodKey);
+    if (
+      incomingRows.some(
+        (r) =>
+          !canFillStudioRenstraManifest(
+            auth.callerProfile,
+            String((r as { studio_id?: unknown }).studio_id ?? '')
+          )
+      )
+    ) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            'Akses ditolak. Renstra Graviora hanya dapat diisi oleh Fendi Ardha atau Bahar Sukoco.',
+        },
+        { status: 403 }
+      );
+    }
     if (incomingRows.length === 0) {
       return NextResponse.json({
         ok: true,

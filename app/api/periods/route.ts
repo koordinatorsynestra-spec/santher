@@ -21,6 +21,11 @@ import {
 } from '@/lib/period-utils';
 import { formatPersistenceDbError } from '@/lib/persistence-audit-utils';
 import { runPeriodCarryOverInSupabase } from '@/lib/daily-carryover';
+import {
+  buildEarlyManifestKey,
+  earlyManifestStoreToRows,
+  parseEarlyManifestStore,
+} from '@/lib/manifest-early';
 
 interface CallerProfile {
   id: string;
@@ -265,6 +270,30 @@ async function writeRenstraEarlyOpenOverrides(
   );
 }
 
+/** Promotes early Manifestasi (app_settings `manifest_early:YYYY-MM`) into public.manifests. */
+async function promoteEarlyManifestsToTable(
+  supabaseAdmin: ReturnType<typeof createAdminClient>,
+  periodKey: string
+): Promise<void> {
+  try {
+    const { data, error } = await supabaseAdmin
+      .from('app_settings')
+      .select('value')
+      .eq('key', buildEarlyManifestKey(periodKey))
+      .maybeSingle();
+    if (error || !data?.value) return;
+    const rows = earlyManifestStoreToRows(parseEarlyManifestStore(data.value), periodKey);
+    for (const row of rows) {
+      // Never overwrite a Manifestasi already submitted inside the period.
+      await supabaseAdmin
+        .from('manifests')
+        .upsert(row, { onConflict: 'period_key,studio_id', ignoreDuplicates: true });
+    }
+  } catch {
+    // Non-fatal: early Manifestasi stays readable via /api/ops/manifest fallback.
+  }
+}
+
 async function promoteEarlyRenstraItemsToTable(
   supabaseAdmin: ReturnType<typeof createAdminClient>,
   periodKey: string
@@ -396,6 +425,7 @@ export async function GET() {
           auth.supabaseAdmin,
           currentWibPeriodKey
         );
+        await promoteEarlyManifestsToTable(auth.supabaseAdmin, currentWibPeriodKey);
       }
     } else {
       // If the current WIB period is OPEN (e.g. 2026-12 pre-created empty) and has 0 order/outsource rows,

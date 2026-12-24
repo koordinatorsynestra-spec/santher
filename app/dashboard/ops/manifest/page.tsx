@@ -1,9 +1,13 @@
 'use client';
 
+import { canFillStudioRenstraManifest } from '@/lib/monthly-gate';
+import { formatPeriodKeyToIndonesianLabel } from '@/lib/period-utils';
+
 import Link from 'next/link';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   getManifestSubmissionKey,
+  isRenstraEarlyOnlyPeriod,
   STUDIO_ROSTERS,
   STUDIO_SLUG_TO_ID,
   useWorkspaceStore,
@@ -65,6 +69,9 @@ export default function ManifestPage() {
     allowedStudioIds,
     activePeriodKey,
     isPeriodLockedForCurrentUser,
+    monthlyPeriods,
+    renstraEarlyOpenPeriodKey,
+    switchActivePeriod,
     setActiveStudio,
     submitStudioManifest,
     revokeStudioManifest,
@@ -73,7 +80,14 @@ export default function ManifestPage() {
 
   const isTier2Kru = viewerTier === 2;
   const canViewMultiStudio = isTier1Super || isTier2Kru;
-  const canEditManifest = !isTier4Admin && !isPeriodLockedForCurrentUser;
+  // Next month's Manifestasi can be filled early (same window as early Renstra, from day 23).
+  const isViewingEarlyManifestPeriod = isRenstraEarlyOnlyPeriod(
+    activePeriodKey,
+    monthlyPeriods,
+    renstraEarlyOpenPeriodKey
+  );
+  const canEditManifest =
+    !isTier4Admin && (!isPeriodLockedForCurrentUser || isViewingEarlyManifestPeriod);
 
   // Enforce strict studio scope: Tier 1 & Tier 2 see ONLY active (non-archived) allowed studios; Tier 3 & 4 see ONLY active studio
   const scopedStudios: readonly StudioId[] = useMemo(() => {
@@ -84,6 +98,11 @@ export default function ManifestPage() {
   const studioId: StudioId = scopedStudios.includes(store.activeStudio)
     ? store.activeStudio
     : (scopedStudios[0] ?? store.activeStudio);
+  // Graviora: only Fendi Ardha / Bahar Sukoco (or Tier 1) may fill the Manifestasi.
+  const canFillThisStudio = canFillStudioRenstraManifest(
+    { full_name: store.currentViewer.name, tier: viewerTier },
+    studioId
+  );
   const activeMonth = store.activeMonth;
 
   // Server-hydrated manifests map keyed by getManifestSubmissionKey(studioId, activeMonth)
@@ -237,7 +256,8 @@ export default function ManifestPage() {
   const submittedCount = compiledSubmissions.length;
   const totalScopedCount = complianceList.length;
 
-  const canSubmit = canEditManifest && manifestText.trim().length > 0;
+  const canSubmit =
+    canEditManifest && canFillThisStudio && manifestText.trim().length > 0;
 
   const persistManifestPut = useCallback(
     async (targetStudio: StudioId, content: string) => {
@@ -460,6 +480,19 @@ export default function ManifestPage() {
               <span className="glass-pill text-xs font-medium text-zinc-600 dark:text-zinc-300">
                 {studioId} · {activeMonth}
               </span>
+              {renstraEarlyOpenPeriodKey && (
+                <button
+                  type="button"
+                  onClick={() => void switchActivePeriod(renstraEarlyOpenPeriodKey)}
+                  className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
+                    isViewingEarlyManifestPeriod
+                      ? 'border-transparent bg-[#7E5A79] text-white shadow-sm dark:bg-[#8E6889]'
+                      : 'border-[#845E7D]/35 bg-[#845E7D]/12 text-[#7E5A79] hover:bg-[#845E7D] hover:text-white dark:bg-[#8E6889]/20 dark:text-[#DFC5DA] dark:hover:bg-[#8E6889] dark:hover:text-white'
+                  }`}
+                >
+                  Manifestasi {formatPeriodKeyToIndonesianLabel(renstraEarlyOpenPeriodKey)} (Dibuka Lebih Awal)
+                </button>
+              )}
               {existingSubmission ? (
                 <span className="rounded-full bg-[#5E9E7E]/15 border border-[#7CA982]/35 px-3 py-1 text-[11px] font-semibold text-[#4E7A56] dark:text-[#7CA982]">
                   Terkirim ✓
