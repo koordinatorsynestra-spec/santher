@@ -66,6 +66,8 @@ export interface WeeklyAccountSyncOrderInput {
   paymentMethod?: string | null;
   /** LTK transfer status (Sudah Bayar). */
   isTransferred?: boolean | null;
+  notes?: string | null;
+  carriedPaid?: boolean | null;
 }
 
 export interface WeeklyAccountActivityResult {

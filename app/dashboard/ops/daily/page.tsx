@@ -75,6 +75,7 @@ import {
   calculateTargetProgressPct,
   convertIdrToUsdExact,
   summarizeLtkOrdersIdr,
+  isCarryOverOrderRow,
   getDefaultPaymentRailForPlatform,
   getPaymentRailOptionsForPlatform,
   getPlatformFeeSpec,
@@ -2417,6 +2418,34 @@ export default function DailySheetAdminPage() {
       return ltkOrderPaymentFilter === 'paid' ? paid : !paid;
     });
   }, [isFocusedLtk, ltkOrderPaymentFilter, filteredOrders]);
+
+  // Graviora LTK: Order Progress split per month — new orders of this month, and unfinished
+  // orders carried over from earlier months (not counted as Earning again).
+  const orderTableGroups = useMemo(() => {
+    const emptyDefault = 'Belum ada order pada akun ini.';
+    if (!isGravioraLtkFocus) {
+      return [{ key: 'all', title: '', subtitle: '', rows: displayedOrders, emptyText: emptyDefault }];
+    }
+    const carried = displayedOrders.filter((o) => isCarryOverOrderRow(o));
+    const current = displayedOrders.filter((o) => !isCarryOverOrderRow(o));
+    const currentLabel = formatPeriodKeyToIndonesianLabel(periodPrefix);
+    return [
+      {
+        key: 'carried',
+        title: `Order Progress ${previousPeriodLabel || 'bulan lalu'} (lanjutan)`,
+        subtitle: 'Belum selesai dari bulan lalu · tidak dihitung Earning bulan ini',
+        rows: carried,
+        emptyText: `Tidak ada order lanjutan dari ${previousPeriodLabel || 'bulan lalu'}.`,
+      },
+      {
+        key: 'current',
+        title: `Order Progress ${currentLabel}`,
+        subtitle: 'Order baru bulan ini · dihitung Earning',
+        rows: current,
+        emptyText: `Belum ada order baru di ${currentLabel}.`,
+      },
+    ];
+  }, [isGravioraLtkFocus, displayedOrders, periodPrefix, previousPeriodLabel]);
 
   const handleOpenLtkInvoiceFromInbox = useCallback(
     (inb: InboxProgressEntry) => {
@@ -6060,77 +6089,96 @@ export default function DailySheetAdminPage() {
                     </form>
                   )}
 
-                  <div className="w-full overflow-x-auto sw-table-scroll -mx-1 px-1 pb-2">
-                    <table className="w-full min-w-[700px] text-left border-collapse text-xs">
-                      <thead>
-                        <tr className="border-b border-zinc-200/60 dark:border-white/[0.06] whitespace-nowrap text-[11px] font-medium text-zinc-500 dark:text-zinc-400 bg-white/60 dark:bg-[#1C1920]">
-                          <th className="py-2.5 px-3.5 min-w-[185px]">Client &amp; Product</th>
-                          <th className="py-2.5 px-2.5">Executor</th>
-                          <th className="py-2.5 px-2.5">Talent (Max 3)</th>
-                          <th className="py-2.5 px-2.5">Order / DL</th>
-                          <th className="py-2.5 px-2.5 text-right">
-                            {isFocusedLtk ? 'Real (Rp)' : 'Real ($)'}
-                          </th>
-                          <th className="py-2.5 px-2.5 text-center">Status</th>
-                          <th className="py-2.5 px-2 text-center">Done</th>
-                          <th className="py-2.5 px-2.5 text-right">
-                            {isFocusedLtk ? 'Partial (Rp)' : 'Partial ($)'}
-                          </th>
-                          <th className="py-2.5 px-2.5 text-right">Boost ($)</th>
-                          <th className="py-2.5 px-2.5">
-                            {isFocusedLtk ? 'Payment (Transfer)' : 'Rail'}
-                          </th>
-                          <th className="py-2.5 px-2 text-center">
-                            {isFocusedLtk ? 'Aksi' : '×'}
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-zinc-200/60 dark:divide-white/[0.06]">
-                        {displayedOrders.length === 0 ? (
-                          <tr>
-                            <td
-                              colSpan={11}
-                              className="py-8 text-center text-xs text-zinc-500 dark:text-zinc-400"
-                            >
-                              {isFocusedLtk && ltkOrderPaymentFilter !== 'all'
-                                ? `Tidak ada order LTK berstatus ${
-                                    ltkOrderPaymentFilter === 'paid'
-                                      ? 'Sudah Bayar'
-                                      : 'Belum Bayar'
-                                  }.`
-                                : 'Belum ada order pada akun ini.'}
-                            </td>
-                          </tr>
-                        ) : (
-                          displayedOrders.map((ord) => {
-                            const ordAcc = record.accounts.find(
-                              (a) => a.id === ord.accountId
-                            );
-                            const rowIsLtk = Boolean(
-                              isFocusedLtk || (ordAcc && isLtkAccount(ordAcc))
-                            );
-                            return (
-                              <OrderProgressRow
-                                key={ord.id}
-                                ord={ord}
-                                rowPlatform={ordAcc?.platform}
-                                isLtkMode={rowIsLtk}
-                                fxRate={fxRate}
-                                disabled={isPeriodLockedForCurrentUser}
-                                onPatch={handlePatchOrder}
-                                onDelete={handleDeleteOrder}
-                                onCreateLtkInvoice={
-                                  rowIsLtk
-                                    ? handleOpenLtkInvoiceFromOrder
-                                    : undefined
-                                }
-                              />
-                            );
-                          })
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
+                  {orderTableGroups.map((group) => (
+                    <div key={group.key} className={group.title ? 'pt-1' : undefined}>
+                      {group.title && (
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-zinc-200/60 dark:border-white/[0.06] px-4 pt-3 pb-2">
+                          <h3 className="text-[13px] font-semibold text-zinc-900 dark:text-zinc-100">
+                            {group.title}{' '}
+                            <span className="font-normal text-zinc-500 dark:text-zinc-400">
+                              ({group.rows.length})
+                            </span>
+                          </h3>
+                          {group.subtitle && (
+                            <span className="text-[10px] font-medium text-zinc-500 dark:text-zinc-400">
+                              {group.subtitle}
+                            </span>
+                          )}
+                        </div>
+                      )}
+                      <div className="w-full overflow-x-auto sw-table-scroll -mx-1 px-1 pb-2">
+                        <table className="w-full min-w-[700px] text-left border-collapse text-xs">
+                          <thead>
+                            <tr className="border-b border-zinc-200/60 dark:border-white/[0.06] whitespace-nowrap text-[11px] font-medium text-zinc-500 dark:text-zinc-400 bg-white/60 dark:bg-[#1C1920]">
+                              <th className="py-2.5 px-3.5 min-w-[185px]">Client &amp; Product</th>
+                              <th className="py-2.5 px-2.5">Executor</th>
+                              <th className="py-2.5 px-2.5">Talent (Max 3)</th>
+                              <th className="py-2.5 px-2.5">Order / DL</th>
+                              <th className="py-2.5 px-2.5 text-right">
+                                {isFocusedLtk ? 'Real (Rp)' : 'Real ($)'}
+                              </th>
+                              <th className="py-2.5 px-2.5 text-center">Status</th>
+                              <th className="py-2.5 px-2 text-center">Done</th>
+                              <th className="py-2.5 px-2.5 text-right">
+                                {isFocusedLtk ? 'Partial (Rp)' : 'Partial ($)'}
+                              </th>
+                              <th className="py-2.5 px-2.5 text-right">Boost ($)</th>
+                              <th className="py-2.5 px-2.5">
+                                {isFocusedLtk ? 'Payment (Transfer)' : 'Rail'}
+                              </th>
+                              <th className="py-2.5 px-2 text-center">
+                                {isFocusedLtk ? 'Aksi' : '×'}
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-zinc-200/60 dark:divide-white/[0.06]">
+                            {group.rows.length === 0 ? (
+                              <tr>
+                                <td
+                                  colSpan={11}
+                                  className="py-8 text-center text-xs text-zinc-500 dark:text-zinc-400"
+                                >
+                                  {isFocusedLtk && ltkOrderPaymentFilter !== 'all'
+                                    ? `Tidak ada order LTK berstatus ${
+                                        ltkOrderPaymentFilter === 'paid'
+                                          ? 'Sudah Bayar'
+                                          : 'Belum Bayar'
+                                      }.`
+                                    : group.emptyText}
+                                </td>
+                              </tr>
+                            ) : (
+                              group.rows.map((ord) => {
+                                const ordAcc = record.accounts.find(
+                                  (a) => a.id === ord.accountId
+                                );
+                                const rowIsLtk = Boolean(
+                                  isFocusedLtk || (ordAcc && isLtkAccount(ordAcc))
+                                );
+                                return (
+                                  <OrderProgressRow
+                                    key={ord.id}
+                                    ord={ord}
+                                    rowPlatform={ordAcc?.platform}
+                                    isLtkMode={rowIsLtk}
+                                    fxRate={fxRate}
+                                    disabled={isPeriodLockedForCurrentUser}
+                                    onPatch={handlePatchOrder}
+                                    onDelete={handleDeleteOrder}
+                                    onCreateLtkInvoice={
+                                      rowIsLtk
+                                        ? handleOpenLtkInvoiceFromOrder
+                                        : undefined
+                                    }
+                                  />
+                                );
+                              })
+                            )}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  ))}
                 </section>
               </div>
 

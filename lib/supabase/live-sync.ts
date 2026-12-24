@@ -3230,6 +3230,7 @@ export interface BuildOrderRowsParams {
     realIdr?: number;
     partialIdr?: number;
     isTransferred?: boolean;
+    carriedPaid?: boolean;
     status: string;
     boostTipUSD: number;
     paymentMethod: string;
@@ -3332,6 +3333,7 @@ function buildOrderRowsImpl(params: BuildOrderRowsParams) {
         realIdr: ord.realIdr,
         partialIdr: ord.partialIdr,
         isTransferred: ord.isTransferred,
+        carriedPaid: ord.carriedPaid,
       }),
     };
   });

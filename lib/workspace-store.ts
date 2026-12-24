@@ -624,6 +624,8 @@ export interface OrderProgressEntry {
   realIdr?: number;
   partialIdr?: number;
   isTransferred?: boolean;
+  /** LTK carry-over row that was already paid when carried (no second Omzet). */
+  carriedPaid?: boolean;
   status: OrderEntryStatus;
   isDone: boolean;
   partialUSD: number;
@@ -6035,6 +6037,7 @@ export function applyCorePeriodPayloadToStore(
             ...(resolvedTransferred !== undefined
               ? { isTransferred: resolvedTransferred }
               : {}),
+            ...(decoded.meta.carriedPaid ? { carriedPaid: true } : {}),
             status: (r.status as OrderEntryStatus) || 'WIP',
             isDone: r.status === 'Done',
             partialUSD: roundUsd(Number(decoded.meta.partialUSD) || 0),
@@ -6548,6 +6551,7 @@ export function applyLazyModulePayloadToStore(
             ...(resolvedTransferred !== undefined
               ? { isTransferred: resolvedTransferred }
               : {}),
+            ...(decoded.meta.carriedPaid ? { carriedPaid: true } : {}),
             status: (r.status as OrderEntryStatus) || 'WIP',
             isDone: r.status === 'Done',
             partialUSD: roundUsd(Number(decoded.meta.partialUSD) || 0),

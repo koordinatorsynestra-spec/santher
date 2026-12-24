@@ -604,6 +604,37 @@ export interface OrderSummaryRowInput {
   paymentMethod?: string | null;
   /** LTK only: transfer status (`Sudah Bayar` = true). Falls back to `paymentMethod`. */
   isTransferred?: boolean | null;
+  /** Order notes; a `[Carry-Over YYYY-MM]` tag marks a row moved from an earlier month. */
+  notes?: string | null;
+  /** LTK carry-over row that was already paid when moved (Omzet counted in origin month). */
+  carriedPaid?: boolean | null;
+}
+
+const LTK_CARRY_OVER_TAG_REGEX = /\[Carry-Over\s+\d{4}-\d{2}\]/i;
+
+/** True for an Order Progress row carried over from an earlier month (`[Carry-Over YYYY-MM]`). */
+export function isCarryOverOrderRow(row: { notes?: string | null }): boolean {
+  return LTK_CARRY_OVER_TAG_REGEX.test(row.notes ?? '');
+}
+
+/**
+ * LTK carry-over rule: a carried row was already counted as Earning in its origin month,
+ * so it is never Earning again. It counts as Omzet in the new month only when it is
+ * marked `Sudah Bayar` after the move (not when it was already paid before the move).
+ */
+export function resolveLtkOrderRecognition(row: {
+  notes?: string | null;
+  isTransferred?: boolean | null;
+  paymentMethod?: string | null;
+  carriedPaid?: boolean | null;
+}): { countsAsEarning: boolean; countsAsOmzet: boolean; isCarryOver: boolean } {
+  const isCarryOver = isCarryOverOrderRow(row);
+  const paid = isLtkOrderTransferred(row);
+  return {
+    isCarryOver,
+    countsAsEarning: !isCarryOver,
+    countsAsOmzet: paid && !(isCarryOver && row.carriedPaid === true),
+  };
 }
 
 /**
@@ -645,6 +676,8 @@ export function summarizeLtkOrdersIdr(
     realValueUSD?: number | null;
     isTransferred?: boolean | null;
     paymentMethod?: string | null;
+    notes?: string | null;
+    carriedPaid?: boolean | null;
   }>,
   fxRate: number = DEFAULT_FX_RATE
 ): { earningIdr: number; earningUsd: number; paidIdr: number; paidUsd: number } {
@@ -657,8 +690,9 @@ export function summarizeLtkOrdersIdr(
       typeof ord.realIdr === 'number' && ord.realIdr > 0
         ? Math.round(ord.realIdr)
         : usdToIdr(Math.max(0, Number(ord.realValueUSD) || 0), fx);
-    earningIdr += idr;
-    if (isLtkOrderTransferred(ord)) paidIdr += idr;
+    const rec = resolveLtkOrderRecognition(ord);
+    if (rec.countsAsEarning) earningIdr += idr;
+    if (rec.countsAsOmzet) paidIdr += idr;
   }
   return {
     earningIdr,
@@ -1042,9 +1076,12 @@ export function summarizeAccountOrders(
       // LTK exception: order nominal = Earning; only `Sudah Bayar` orders = Omzet (realized).
       if (normalizePlatformDisplay(platform) === 'LTK') {
         hasLtkActivity = true;
-        ltkOrderEarnUsd = roundUsd(ltkOrderEarnUsd + netVal);
-        ltkOrderEarnCount += 1;
-        if (netVal > 0 && isLtkOrderTransferred(row)) {
+        const ltkRec = resolveLtkOrderRecognition(row);
+        if (ltkRec.countsAsEarning) {
+          ltkOrderEarnUsd = roundUsd(ltkOrderEarnUsd + netVal);
+          ltkOrderEarnCount += 1;
+        }
+        if (netVal > 0 && ltkRec.countsAsOmzet) {
           ltkOrderPaidUsd = roundUsd(ltkOrderPaidUsd + netVal);
           ltkOrderPaidCount += 1;
           realizedUsd = roundUsd(realizedUsd + netVal);
