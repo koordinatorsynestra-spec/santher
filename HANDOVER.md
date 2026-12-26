@@ -124,7 +124,7 @@ Pada **Authentication → Email Templates → Magic Link / OTP**:
 
 ### D. Akun Preview & Uji Coba (`test@admin`)
 - Untuk verifikasi antarmuka dan navigasi lengkap tanpa harus menunggu pengiriman email OTP atau sebelum Supabase/Resend terkonfigurasi penuh, tersedia jalur login uji coba dengan email `test@admin` dan kode akses 8-digit `55775577` (otomatis menerbitkan sesi Tier 1 Super Admin bertanda tangan HMAC via HTTP-only cookie).
-- Jika ingin menonaktifkan akun bypass ini sepenuhnya di lingkungan produksi, tambahkan Environment Variable `ENABLE_TEST_ADMIN_BYPASS=false` pada Vercel Project Settings lalu redeploy.
+- Jalur ini **mati secara default** (sejak 27 Des 2026) karena kodenya tercantum di repo publik. Untuk mengaktifkannya sementara (misalnya di Preview), tambahkan Environment Variable `ENABLE_TEST_ADMIN_BYPASS=true` pada Vercel Project Settings lalu redeploy; hapus lagi setelah selesai. Jangan aktifkan di Production.
 
 ---
 

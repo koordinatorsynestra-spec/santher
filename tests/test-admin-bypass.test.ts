@@ -57,7 +57,7 @@ describe('test@admin (55775577) Signed Bypass Session', () => {
     mockSupabaseGetUser.mockReset();
     mockSupabaseGetUser.mockResolvedValue({ data: { user: null }, error: null });
     resetOtpGuardMemoryState();
-    delete process.env.ENABLE_TEST_ADMIN_BYPASS;
+    process.env.ENABLE_TEST_ADMIN_BYPASS = 'true';
     delete process.env.NEXT_PUBLIC_SUPABASE_URL;
     delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   });
@@ -178,6 +178,43 @@ describe('test@admin (55775577) Signed Bypass Session', () => {
 
     const signed = await signTestAdminCookie();
     expect(await verifyTestAdminCookie(signed)).toBeNull();
+  });
+
+  it('keeps test@admin bypass OFF by default when ENABLE_TEST_ADMIN_BYPASS is not set', async () => {
+    delete process.env.ENABLE_TEST_ADMIN_BYPASS;
+
+    const reqOtp = new NextRequest('http://localhost/api/auth/request-otp', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-real-ip': '10.0.0.3' },
+      body: JSON.stringify({ email: 'test@admin' }),
+    });
+    expect((await requestOtp(reqOtp)).status).toBe(403);
+
+    const reqVerify = new NextRequest('http://localhost/api/auth/verify-otp', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email: 'test@admin', token: TEST_ADMIN_PASSCODE }),
+    });
+    const resVerify = await verifyOtp(reqVerify);
+    expect(resVerify.status).toBe(403);
+    expect(resVerify.cookies.get(TEST_ADMIN_COOKIE_NAME)).toBeUndefined();
+
+    // A previously issued, correctly signed cookie is no longer accepted.
+    const signed = await signTestAdminCookie();
+    expect(await verifyTestAdminCookie(signed)).toBeNull();
+    mockCookies.set(TEST_ADMIN_COOKIE_NAME, signed);
+    const meRes = await getAuthMe();
+    expect(meRes.status).not.toBe(200);
+  });
+
+  it('only treats the exact value "true" as enabled', async () => {
+    const signed = await signTestAdminCookie();
+    for (const value of ['', '1', 'yes', 'on', 'TRUEish']) {
+      process.env.ENABLE_TEST_ADMIN_BYPASS = value;
+      expect(await verifyTestAdminCookie(signed)).toBeNull();
+    }
+    process.env.ENABLE_TEST_ADMIN_BYPASS = ' TRUE ';
+    expect(await verifyTestAdminCookie(signed)).not.toBeNull();
   });
 
   it('rejects tampered bypass cookies cleanly', async () => {

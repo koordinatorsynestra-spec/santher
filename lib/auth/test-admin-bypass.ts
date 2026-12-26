@@ -62,8 +62,14 @@ export interface CookieStoreLike {
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
+/**
+ * The `test@admin` bypass is OPT-IN: it is only active when the environment
+ * explicitly sets `ENABLE_TEST_ADMIN_BYPASS=true`. Because the passcode lives in
+ * the (public) source code, leaving it on by default would let anyone sign in as
+ * a Tier 1 Super Admin on production.
+ */
 export function isTestAdminBypassEnabled(): boolean {
-  return process.env.ENABLE_TEST_ADMIN_BYPASS !== 'false';
+  return (process.env.ENABLE_TEST_ADMIN_BYPASS ?? '').trim().toLowerCase() === 'true';
 }
 
 export function isTestAdminEmail(rawEmail: unknown): boolean {
