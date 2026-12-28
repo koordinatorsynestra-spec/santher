@@ -77,6 +77,13 @@ CREATE TABLE IF NOT EXISTS public.monthly_snapshots (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- Upsert snapshot per studio (Tutup Buku) memakai onConflict 'period_key,studio_id'.
+-- Tanpa unique index ini, PostgREST menolak upsert dengan error 42P10
+-- (maintenance_unique_monthly_snapshots_period_studio, 29 Des 2026).
+-- Snapshot global (studio_id IS NULL) ditangani terpisah lewat select -> update/insert.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_monthly_snapshots_period_studio
+  ON public.monthly_snapshots (period_key, studio_id);
+
 -- ----------------------------------------------------------------------------
 -- 2. OPERATIONAL & FINANCIAL TABLES
 -- ----------------------------------------------------------------------------
