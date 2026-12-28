@@ -20,6 +20,7 @@ import {
   deleteRenstraPillar,
   renameRenstraPillar,
   reorderRenstraPillars,
+  buildRenstraPicOptionGroups,
   type RenstraBoardCard,
   type RenstraBoardColumn,
   type RenstraCardLabel,
@@ -90,6 +91,50 @@ const TEAM_GROUP_PILL_STYLE: Record<StudioTimKerjaGroup, string> = {
 };
 
 const LABEL_OPTIONS: CardLabel[] = ['R&D', 'Objektif', 'Marketing', 'DND'];
+
+/** PIC dropdown sourced from the active studio's HR Tim Kerja roster. */
+function RenstraPicSelect({
+  value,
+  onChange,
+  members,
+  coordinatorName,
+  className,
+}: {
+  value: string;
+  onChange: (next: string) => void;
+  members: ReadonlyArray<StudioTimKerjaMember>;
+  coordinatorName?: string | null;
+  className: string;
+}) {
+  const groups = useMemo(
+    () =>
+      buildRenstraPicOptionGroups({
+        members,
+        coordinatorName,
+        currentPic: value,
+      }),
+    [members, coordinatorName, value]
+  );
+  return (
+    <select
+      value={value.trim()}
+      onChange={(e) => onChange(e.target.value)}
+      className={className}
+      aria-label="PIC"
+    >
+      {!value.trim() && <option value="">Pilih PIC…</option>}
+      {groups.map((g) => (
+        <optgroup key={g.group} label={g.group}>
+          {g.options.map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </optgroup>
+      ))}
+    </select>
+  );
+}
 
 export default function RenstraPage() {
   const {
@@ -1526,12 +1571,12 @@ export default function RenstraPage() {
                                 </option>
                               ))}
                             </select>
-                            <input
-                              type="text"
+                            <RenstraPicSelect
                               value={newCardPic}
-                              onChange={(e) => setNewCardPic(e.target.value)}
-                              placeholder="PIC"
-                              className="h-7 rounded-lg border border-zinc-200/80 dark:border-white/10 bg-white dark:bg-[#161419] px-2 text-[11px] outline-none"
+                              onChange={setNewCardPic}
+                              members={humanTeamMembers}
+                              coordinatorName={authoritativeCoordinator}
+                              className="h-7 min-w-0 rounded-lg border border-zinc-200/80 dark:border-white/10 bg-white dark:bg-[#161419] px-2 text-[11px] outline-none"
                             />
                           </div>
                           <div className="flex items-center gap-1.5">
@@ -1557,7 +1602,12 @@ export default function RenstraPage() {
                           onClick={() => {
                             setAddingCardColId(column.id);
                             setNewCardPic(
-                              humanTeamMembers[0]?.name ?? 'Koordinator'
+                              liveCoordinatorMember?.name ??
+                                humanTeamMembers[0]?.name ??
+                                (authoritativeCoordinator.trim() &&
+                                authoritativeCoordinator.trim() !== '-'
+                                  ? authoritativeCoordinator.trim()
+                                  : '')
                             );
                           }}
                           className="w-full rounded-xl border border-dashed border-zinc-300/80 dark:border-white/15 py-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:border-[#845E7D]/50 hover:text-[#845E7D] dark:hover:text-[#C8A2C0] transition-colors"
@@ -1811,16 +1861,17 @@ export default function RenstraPage() {
                     <label className="block text-[11px] font-medium text-zinc-500 mb-1">
                       PIC
                     </label>
-                    <input
-                      type="text"
+                    <RenstraPicSelect
                       value={activeCardModal.card.pic}
-                      onChange={(e) =>
+                      onChange={(pic) =>
                         setActiveCardModal({
                           ...activeCardModal,
-                          card: { ...activeCardModal.card, pic: e.target.value },
+                          card: { ...activeCardModal.card, pic },
                         })
                       }
-                      className="w-full rounded-xl border border-zinc-200/80 dark:border-white/10 bg-white dark:bg-[#1E1B24] px-2.5 py-1.5 text-xs outline-none"
+                      members={humanTeamMembers}
+                      coordinatorName={authoritativeCoordinator}
+                      className="w-full min-w-0 rounded-xl border border-zinc-200/80 dark:border-white/10 bg-white dark:bg-[#1E1B24] px-2 py-1.5 text-xs outline-none"
                     />
                   </div>
                   <div>
