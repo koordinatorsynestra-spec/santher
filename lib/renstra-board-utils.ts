@@ -261,3 +261,64 @@ export function deleteRenstraPillar(
 
   return columns.filter((c) => c.id !== colId);
 }
+
+// ----------------------------------------------------------------------------
+// PIC picker options (Renstra card PIC = a person from the studio's HR roster)
+// ----------------------------------------------------------------------------
+
+export interface RenstraPicSourceMember {
+  name: string;
+  group: string;
+}
+
+export interface RenstraPicOptionGroup {
+  group: string;
+  options: Array<{ value: string; label: string }>;
+}
+
+/**
+ * Builds grouped PIC dropdown options from the studio's HR Tim Kerja roster.
+ * - Names are de-duplicated case-insensitively (first occurrence wins).
+ * - The studio coordinator is added under "Koordinator" if missing from the roster.
+ * - A current PIC that is not in HR (older free-text value) is kept as its own
+ *   "PIC saat ini" option so opening and saving a card never silently changes it.
+ */
+export function buildRenstraPicOptionGroups(params: {
+  members: ReadonlyArray<RenstraPicSourceMember>;
+  coordinatorName?: string | null;
+  currentPic?: string | null;
+}): RenstraPicOptionGroup[] {
+  const seen = new Set<string>();
+  const groups: RenstraPicOptionGroup[] = [];
+  const pushOption = (group: string, name: string) => {
+    const clean = name.trim();
+    const key = clean.toLowerCase();
+    if (!clean || clean === '-' || seen.has(key)) return;
+    seen.add(key);
+    let bucket = groups.find((g) => g.group === group);
+    if (!bucket) {
+      bucket = { group, options: [] };
+      groups.push(bucket);
+    }
+    bucket.options.push({ value: clean, label: clean });
+  };
+
+  for (const m of params.members) pushOption(m.group || 'Tim Kerja', m.name ?? '');
+
+  const coordinator = (params.coordinatorName ?? '').trim();
+  if (coordinator && coordinator !== '-' && !seen.has(coordinator.toLowerCase())) {
+    pushOption('Koordinator', coordinator);
+    const idx = groups.findIndex((g) => g.group === 'Koordinator');
+    if (idx > 0) groups.unshift(...groups.splice(idx, 1));
+  }
+
+  const current = (params.currentPic ?? '').trim();
+  if (current && !seen.has(current.toLowerCase())) {
+    groups.push({
+      group: 'PIC saat ini (tidak ada di HR)',
+      options: [{ value: current, label: current }],
+    });
+  }
+
+  return groups;
+}
