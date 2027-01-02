@@ -64,6 +64,10 @@ import {
 } from '@/lib/monthly-report-helpers';
 import { StudioProofDrawer } from '@/components/reports/studio-proof-drawer';
 import {
+  WeeklyPersonalNotesDialog,
+  type WeeklyCanvaExportRequest,
+} from '@/components/reports/weekly-personal-notes-dialog';
+import {
   calculateStudioFFSummary,
   normalizePlatformDisplay,
   roundIdr,
@@ -556,6 +560,8 @@ export default function GeneralReportDownloadPage() {
     null
   );
   const [exportError, setExportError] = useState<string | null>(null);
+  const [weeklyCanvaRequest, setWeeklyCanvaRequest] =
+    useState<WeeklyCanvaExportRequest | null>(null);
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
   const [proofDrawerOpen, setProofDrawerOpen] = useState(false);
 
@@ -1351,10 +1357,10 @@ export default function GeneralReportDownloadPage() {
       }
 
       if (kind === 'weekly') {
-        const { generateStudioWeeklyReportPdfBlob } = await import(
-          '@/components/reports/studio-weekly-report-pdf'
-        );
-        blob = await generateStudioWeeklyReportPdfBlob({
+        // Weekly uses the studio's own report template; team notes are typed
+        // in a pop-up first, which then builds and downloads the PDF.
+        setWeeklyCanvaRequest({
+          payload: {
           studioId: targetStudio,
           studioSlug: slug,
           studioName: (liveStudioProf?.name ?? '').trim() || targetStudio,
@@ -1381,8 +1387,10 @@ export default function GeneralReportDownloadPage() {
           hrMembers: quickHrMembers,
           hrTalents: quickHrTalents,
           liveRevenueByPeriodAndStudio,
+          },
+          fileName: `Santher_Weekly_Report_${safeStudioPart}_${safePeriodPart}_W${selectedWeek}.pdf`,
         });
-        downloadName = `Santher_Weekly_Report_${safeStudioPart}_${safePeriodPart}_W${selectedWeek}.pdf`;
+        return;
       } else {
         const { generateStudioMonthlyReportPdfBlob } = await import(
           '@/components/reports/studio-monthly-report-pdf'
@@ -1858,6 +1866,10 @@ export default function GeneralReportDownloadPage() {
 
   return (
     <div className="min-h-screen pb-20 text-zinc-900 dark:text-zinc-100">
+      <WeeklyPersonalNotesDialog
+        request={weeklyCanvaRequest}
+        onClose={() => setWeeklyCanvaRequest(null)}
+      />
       <div className="max-w-[1600px] mx-auto px-0 py-4 md:px-6 md:py-6 space-y-5 md:space-y-7">
         {/* ================= HEADER ================= */}
         <header className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -2419,7 +2431,7 @@ export default function GeneralReportDownloadPage() {
                     >
                       {busyQuickPdf === 'weekly'
                         ? 'Menyiapkan Weekly PDF...'
-                        : 'Weekly Report PDF (Per Market & PIC)'}
+                        : 'Weekly Report PDF (Template Studio)'}
                       <span className="block text-[10px] font-normal opacity-75 truncate">
                         {quickStudioId} · {activeMonth} (W{selectedWeek})
                       </span>

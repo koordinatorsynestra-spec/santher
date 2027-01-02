@@ -36,7 +36,10 @@ import {
 } from '@/lib/client-fetch-cache';
 import { buildWeeklyExportSlides } from '@/lib/executive-report-engine';
 import { sanitizeExportFileSegment } from '@/lib/visual-export-data';
-import { downloadExportBlob } from '@/lib/visual-export-runner';
+import {
+  WeeklyPersonalNotesDialog,
+  type WeeklyCanvaExportRequest,
+} from '@/components/reports/weekly-personal-notes-dialog';
 import {
   calculateTargetProgressPct,
   normalizePlatformDisplay,
@@ -364,6 +367,8 @@ export default function WeeklyReportPage() {
     }>
   >([]);
   const [accountActionBusy, setAccountActionBusy] = useState(false);
+  const [weeklyCanvaRequest, setWeeklyCanvaRequest] =
+    useState<WeeklyCanvaExportRequest | null>(null);
   const [accountActionError, setAccountActionError] = useState<string | null>(
     null
   );
@@ -1686,14 +1691,13 @@ export default function WeeklyReportPage() {
     await exportWeeklyVisualPng(buildWeeklyExportPayload(), weeklyPdfFileName);
   }, [buildWeeklyExportPayload, weeklyPdfFileName]);
 
-  const handleDownloadWeeklyVectorPdf = useCallback(async () => {
-    const { generateStudioWeeklyReportPdfBlob } = await import(
-      '@/components/reports/studio-weekly-report-pdf'
-    );
-    const blob = await generateStudioWeeklyReportPdfBlob(
-      buildWeeklyExportPayload()
-    );
-    downloadExportBlob(blob, `${weeklyPdfFileName}.pdf`);
+  // Weekly PDF uses the studio's own report template; team notes are typed
+  // in a pop-up first, which then builds and downloads the PDF.
+  const handleDownloadWeeklyVectorPdf = useCallback(() => {
+    setWeeklyCanvaRequest({
+      payload: buildWeeklyExportPayload(),
+      fileName: `${weeklyPdfFileName}.pdf`,
+    });
   }, [buildWeeklyExportPayload, weeklyPdfFileName]);
 
   const handleSelectAccount = useCallback((accountId: string) => {
@@ -2542,6 +2546,10 @@ export default function WeeklyReportPage() {
 
   return (
     <div className="pb-8 text-zinc-900 dark:text-zinc-100">
+      <WeeklyPersonalNotesDialog
+        request={weeklyCanvaRequest}
+        onClose={() => setWeeklyCanvaRequest(null)}
+      />
       <div
         ref={reportContainerRef}
         className="max-w-[1480px] 2xl:max-w-[1540px] mx-auto space-y-3.5 sm:space-y-4 xl:space-y-5"
